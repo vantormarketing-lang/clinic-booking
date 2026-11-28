@@ -1,14 +1,16 @@
-name: Clinic Booking API CI
+name: Clinic Booking CI
 
 on:
   workflow_dispatch:
   push:
     branches:
       - neon-backend-bootstrap
+      - main-site-upgrade
   pull_request:
     branches:
       - main
       - neon-backend-bootstrap
+      - main-site-upgrade
 
 permissions:
   contents: read
