@@ -28,3 +28,8 @@ test("admin dashboard gives doctors only allowed status choices and owner can li
   assert.match(html, /linked_user_id/);
   assert.match(html, /معرّف مستخدم Neon Auth/);
 });
+test("doctor account link identifiers are only returned to owners", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /linkedUserColumn=req\.staff!\.role==="owner"\?/);
+  assert.match(routes, /NULL::text linked_user_id/);
+});
