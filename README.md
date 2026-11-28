@@ -18,10 +18,10 @@ This repository contains an Arabic clinic appointment-booking web app, Express A
 - Public rate limiting, Zod validation, Helmet, CORS allowlist, bounded request payloads, health endpoints.
 - Arabic public booking page served from `public/index.html`.
 - Initial staff dashboard UI served from `public/admin.html`: staff identity endpoint, date-filtered appointment list, role-checked status changes, doctor list, owner-only doctor activation, and owner-only Neon Auth user-ID-to-doctor linking (requires the target staff member already be registered as `doctor`).
-- Admin UI currently uses a session JWT pasted into the login form. It is not stored in browser storage; proper Neon Auth sign-in/onboarding UI remains a follow-up.
+- Admin UI uses Neon Auth email/password client login; token is held in memory only and cleared at logout. Auth URL must be configured per environment.
 
 ## Known release gaps (not production-ready yet)
-- Proper staff sign-in, sign-out/token lifecycle, and onboarding UI are not implemented; current admin token entry is a temporary bridge.
+- Neon Auth base URL and JWKS issuer/audience must be configured for the deployment. Staff accounts must be provisioned in Neon Auth and mapped in the clinic staff table
 - Full doctor dashboard UX is not implemented yet. The API and owner dashboard now support linked doctor-scoped appointments/status and staff doctor-account linking; test linking with a synthetic doctor account before any production setup.
 - Automated disposable-database integration and concurrency tests are still needed.
 - Audit trail for management changes, idempotency-key behavior, and end-to-end auth verification remain incomplete.
@@ -31,7 +31,7 @@ This repository contains an Arabic clinic appointment-booking web app, Express A
 ## Setup
 1. Node 22+.
 2. Copy `.env.example` to `.env` and use only an isolated test database branch.
-3. Configure `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGIN`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_ISSUER`, and `NEON_AUTH_AUDIENCE` in local/Railway secret settings. Never commit secrets.
+3. Configure `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGIN`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_ISSUER`, and `NEON_AUTH_AUDIENCE` in local/Railway secret settings. Never commit secrets.
 4. `npm install`, `npm run build`, `npm test`, `npm start`.
 
 ## Migrations
