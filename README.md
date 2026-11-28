@@ -4,30 +4,33 @@ This repository contains an Arabic clinic appointment-booking web app, Express A
 
 ## Current deployment
 - Railway service: `clinic-booking-api`
-- Working test deployment: https://clinic-booking-api-production-128b50ae.up.railway.app
-- Deployment uses the isolated Neon test branch. Do not treat this as production.
+- Test deployment URL: https://clinic-booking-api-production-128b50ae.up.railway.app
+- Railway service is currently online; this deployment is separate from the development branch and has not been updated with the new admin UI.
 - Development branch: `main-site-upgrade`
 - Backup branch: `backup-neon-backend-bootstrap-20261128`
+- Development changes use an isolated Neon test branch only.
 
-## Current app/API capabilities
+## App/API capabilities
 - Public clinic profile, active doctors, schedules, busy slots, and booking endpoint.
-- Booking checks clinic, doctor, time in future, schedule alignment and time-off; database exclusion constraint prevents concurrent overlap.
+- Booking validates clinic, doctor, future time, schedule alignment and doctor time-off; database exclusion constraint prevents overlapping appointments.
 - Staff API uses Neon Auth JWT/JWKS and clinic staff membership.
 - Staff appointment listing and status changes; doctor active toggle is owner-only.
 - Public rate limiting, Zod validation, Helmet, CORS allowlist, bounded request payloads, health endpoints.
-- Static booking page served from `public/`.
+- Arabic public booking page served from `public/index.html`.
+- Initial staff dashboard UI served from `public/admin.html`: staff identity endpoint, date-filtered appointment list, role-checked status changes, doctor list and owner-only doctor activation.
+- Admin UI currently uses a session JWT pasted into the login form. It is not stored in browser storage; proper Neon Auth sign-in/onboarding UI remains a follow-up.
 
-## Known release gaps (must not be described as complete)
-- Staff sign-in frontend and onboarding are not implemented.
-- Admin/reception/doctor dashboards are not implemented; staff endpoints only.
-- Doctor-to-staff account association is not implemented. Doctor role must not be granted broad clinic-wide appointment access.
-- Automated integration and concurrency tests against a disposable database are still needed.
-- Confirm clinic timezone behavior, privacy retention, backup/restore drills, observability, secrets and final domain before production.
-- The test database currently contains seeded/test records. Never use real patient information in this environment.
+## Known release gaps (not production-ready yet)
+- Proper staff sign-in, sign-out/token lifecycle, and onboarding UI are not implemented; current admin token entry is a temporary bridge.
+- Full doctor dashboard and identity-to-doctor association are not implemented. Doctor role cannot view clinic-wide appointment list/status.
+- Automated disposable-database integration and concurrency tests are still needed.
+- Audit trail for management changes, idempotency-key behavior, and end-to-end auth verification remain incomplete.
+- Confirm clinic timezone behavior, privacy retention, backup/restore drills, observability, secrets, and final domain before production.
+- The test database has seed/test records. Do not enter real patient data.
 
 ## Setup
 1. Node 22+.
-2. Copy `.env.example` to `.env` and use only a test database branch.
+2. Copy `.env.example` to `.env` and use only an isolated test database branch.
 3. Configure `DATABASE_URL`, `DATABASE_SSL`, `CORS_ORIGIN`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_ISSUER`, and `NEON_AUTH_AUDIENCE` in local/Railway secret settings. Never commit secrets.
 4. `npm install`, `npm run build`, `npm test`, `npm start`.
 
@@ -41,6 +44,6 @@ SQL migrations under `migrations/` are additive where possible. Review them and 
 ## Release process
 1. Back up production database and test restore.
 2. Review migrations and run them against an isolated Neon branch.
-3. Run CI and integration/concurrency tests.
-4. Configure auth, staff account/doctor association, CORS, domain, backup policy and monitoring.
+3. Run CI, integration, auth, and concurrency tests.
+4. Configure proper auth, staff account/doctor association, CORS, domain, backup policy, and monitoring.
 5. Do not promote or switch Railway to production data until all blockers above are verified and explicitly approved.
