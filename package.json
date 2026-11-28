@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc && esbuild public/admin-auth.js --bundle --format=iife --outfile=public/assets/admin-auth.bundle.js",
+    "build": "tsc && esbuild public/admin-auth.js --bundle --format=iife --outfile=public/admin-auth.bundle.js",
     "start": "node dist/server.js",
     "test": "node --import tsx --test"
   },
