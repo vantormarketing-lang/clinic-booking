@@ -15,7 +15,10 @@ test("admin doctor controls are owner-gated and appointment status controls are 
   assert.match(html, /staff\.staff\.role==="owner"\|\|staff\.staff\.role==="receptionist"/);
 });
 
-test("appointment status UI does not offer a non-allowed booked transition", async () => {
+test("appointment status UI preserves current status without granting doctors forbidden transitions", async () => {
   const html = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
-  assert.doesNotMatch(html, /\["booked","confirmed","arrived","in_progress","done","cancelled","no_show"\]/);
+  assert.match(html, /if\(!options\.includes\(a\.status\)\)/);
+  assert.match(html, /current\.disabled=true/);
+  assert.match(html, /staff\.staff\.role==="doctor"\?\["arrived","in_progress","done"\]/);
+  assert.match(html, /\["booked","confirmed","arrived","in_progress","done","cancelled","no_show"\]/);
 });
