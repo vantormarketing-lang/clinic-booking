@@ -17,12 +17,12 @@ This repository contains an Arabic clinic appointment-booking web app, Express A
 - Staff appointment listing and status changes; doctor active toggle is owner-only.
 - Public rate limiting, Zod validation, Helmet, CORS allowlist, bounded request payloads, health endpoints.
 - Arabic public booking page served from `public/index.html`.
-- Initial staff dashboard UI served from `public/admin.html`: staff identity endpoint, date-filtered appointment list, role-checked status changes, doctor list and owner-only doctor activation.
+- Initial staff dashboard UI served from `public/admin.html`: staff identity endpoint, date-filtered appointment list, role-checked status changes, doctor list, owner-only doctor activation, and owner-only Neon Auth user-ID-to-doctor linking (requires the target staff member already be registered as `doctor`).
 - Admin UI currently uses a session JWT pasted into the login form. It is not stored in browser storage; proper Neon Auth sign-in/onboarding UI remains a follow-up.
 
 ## Known release gaps (not production-ready yet)
 - Proper staff sign-in, sign-out/token lifecycle, and onboarding UI are not implemented; current admin token entry is a temporary bridge.
-- Full doctor dashboard UX is not implemented yet. The API supports linked doctor-scoped appointment list/status; link creation/management UI is not yet implemented.
+- Full doctor dashboard UX is not implemented yet. The API and owner dashboard now support linked doctor-scoped appointments/status and staff doctor-account linking; test linking with a synthetic doctor account before any production setup.
 - Automated disposable-database integration and concurrency tests are still needed.
 - Audit trail for management changes, idempotency-key behavior, and end-to-end auth verification remain incomplete.
 - Confirm clinic timezone behavior, privacy retention, backup/restore drills, observability, secrets, and final domain before production.
