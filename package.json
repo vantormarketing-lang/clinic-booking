@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && esbuild public/admin-auth.js --bundle --format=iife --outfile=public/assets/admin-auth.bundle.js",
     "start": "node dist/server.js",
     "test": "node --import tsx --test"
   },
@@ -17,7 +17,8 @@
     "pg": "^8.13.1",
     "jose": "^5.9.6",
     "zod": "^3.24.1",
-    "express-rate-limit": "^7.5.0"
+    "express-rate-limit": "^7.5.0",
+    "@neondatabase/auth": "^1.0.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
@@ -25,6 +26,7 @@
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "esbuild": "^0.25.0"
   }
 }
