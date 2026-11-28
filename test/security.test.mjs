@@ -8,6 +8,8 @@ test("server enables content security policy", async () => {
  assert.match(server, /defaultSrc/);
  assert.match(server, /objectSrc/);
  assert.match(server, /frameAncestors/);
+ assert.match(server, /authOrigin/);
+ assert.match(server, /connectSrc/);
 });
 test("server limits JSON size, rate-limits public API, and restricts CORS", async () => {
  const server = await readFile(new URL("../src/server.ts", import.meta.url), "utf8");
