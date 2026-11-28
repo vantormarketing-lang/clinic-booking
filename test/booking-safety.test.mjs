@@ -29,3 +29,17 @@ test("booking payload validation limits fields and visit types", async () => {
   assert.match(routes, /phone:z\.string\(\)\.regex\(\/\^01\[0-9\]\{9\}\$\/\)/);
   assert.match(routes, /visitType:z\.enum\(\["checkup","consultation","followup"\]\)/);
 });
+
+test("busy-slot endpoint bounds the day in clinic timezone and validates doctor belongs to clinic", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /AT TIME ZONE timezone/);
+  assert.match(routes, /doctor_unavailable/);
+  assert.match(routes, /clinic\.rows\[0\]\.id/);
+  assert.match(routes, /WITH bounds AS/);
+});
+
+test("booking UI sends the selected local calendar date for busy lookup", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /dateKey\(d\)/);
+  assert.doesNotMatch(html, /d\.toISOString\(\)\.slice\(0,10\)/);
+});
