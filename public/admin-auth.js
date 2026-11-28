@@ -1,0 +1,23 @@
+import { createAuthClient } from "@neondatabase/auth";
+
+let authClient;
+const init = fetch("/api/config").then(async response => {
+  if (!response.ok) throw new Error("إعداد تسجيل الدخول غير متوفر");
+  const config = await response.json();
+  authClient = createAuthClient(config.neonAuthBaseUrl);
+  return authClient;
+});
+window.clinicAuth = {
+  async login(email, password) {
+    const auth = await init;
+    const result = await auth.signIn.email({ email, password });
+    if (result?.error) throw new Error(result.error.message || "بيانات الدخول غير صحيحة");
+    const token = await auth.getJWTToken?.();
+    if (!token) throw new Error("لم يتم استلام رمز جلسة");
+    return token;
+  },
+  async signOut() {
+    const auth = await init;
+    await auth.signOut();
+  }
+};
