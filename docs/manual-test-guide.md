@@ -18,7 +18,11 @@ Use only fake patient names and phone numbers while validating this test environ
 3. Verify a valid staff token connects and displays role.
 4. Filter appointments by date.
 5. Owner/reception should see status controls; other roles should not.
-6. Owner can toggle doctor active status; receptionist/doctor controls are disabled.\n7. Owner links a synthetic staff user with doctor role using the Neon Auth user ID; verify linked ID appears.\n8. Try linking a receptionist/owner user ID and confirm rejection.\n9. Try linking a user to two doctors and confirm conflict response.\n10. Confirm doctor login sees only linked doctor appointments and can only change allowed status.
+6. Owner can toggle doctor active status; receptionist/doctor controls are disabled.
+7. Owner links a synthetic staff user with doctor role using the Neon Auth user ID; verify linked ID appears.
+8. Try linking a receptionist/owner user ID and confirm rejection.
+9. Try linking a user to two doctors and confirm conflict response.
+10. Confirm doctor login sees only linked doctor appointments and can only change allowed status.
 11. Log out; token field clears and dashboard is hidden.
 
 ## Security / deployment
