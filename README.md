@@ -22,7 +22,7 @@ This repository contains an Arabic clinic appointment-booking web app, Express A
 
 ## Known release gaps (not production-ready yet)
 - Proper staff sign-in, sign-out/token lifecycle, and onboarding UI are not implemented; current admin token entry is a temporary bridge.
-- Full doctor dashboard and identity-to-doctor association are not implemented. Doctor role cannot view clinic-wide appointment list/status.
+- Full doctor dashboard UX is not implemented yet. The API supports linked doctor-scoped appointment list/status; link creation/management UI is not yet implemented.
 - Automated disposable-database integration and concurrency tests are still needed.
 - Audit trail for management changes, idempotency-key behavior, and end-to-end auth verification remain incomplete.
 - Confirm clinic timezone behavior, privacy retention, backup/restore drills, observability, secrets, and final domain before production.
