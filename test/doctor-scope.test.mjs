@@ -12,6 +12,7 @@ test("doctor appointments are scoped through doctor staff mapping and linking is
   assert.match(routes, /invalid_status_transition/);
   assert.match(routes, /invalid_status_transition/);
   assert.match(routes, /status_conflict/);
+  assert.match(routes, /current\.rows\[0\]\.status===status\.data/);
   assert.match(routes, /booked:\["confirmed","cancelled","no_show","arrived"\]/);
   assert.match(routes, /staff\/doctors\/:id\/link/);
   assert.match(routes, /requireRole\("owner"\)/);
