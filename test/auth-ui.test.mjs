@@ -14,6 +14,7 @@ test("admin login uses Neon Auth email-password SDK and has no pasted-token fiel
  assert.match(client, /auth\.adapter\.signIn\.email/);
  assert.match(client, /auth\.getJWTToken/);
  assert.match(client, /auth\.adapter\.signOut/);
+ assert.match(ui, /await window\.clinicAuth\.signOut\(\)/);
 });
 test("server publishes auth base URL only from environment, without embedded credentials", async () => {
  const server = await readFile(new URL("../src/server.ts", import.meta.url), "utf8");
