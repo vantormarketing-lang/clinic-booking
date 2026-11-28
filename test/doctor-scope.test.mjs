@@ -12,7 +12,9 @@ test("doctor appointments are scoped through doctor staff mapping and linking is
   assert.match(routes, /staff\/doctors\/:id\/link/);
   assert.match(routes, /requireRole\("owner"\)/);
   assert.match(routes, /user_already_linked/);
-  assert.match(routes, /doctor_already_linked/);\n  assert.match(routes, /staff_user_not_doctor/);\n  assert.match(routes, /staff_user_not_found/);
+  assert.match(routes, /doctor_already_linked/);
+  assert.match(routes, /staff_user_not_doctor/);
+  assert.match(routes, /staff_user_not_found/);
 });
 test("doctor link migration enforces clinic-scoped staff and doctor foreign keys", async () => {
   const migration = await readFile(new URL("../migrations/003_doctor_staff_links.sql", import.meta.url), "utf8");
