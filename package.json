@@ -18,7 +18,7 @@
     "jose": "^5.9.6",
     "zod": "^3.24.1",
     "express-rate-limit": "^7.5.0",
-    "@neondatabase/auth": "^1.0.0"
+    "@neondatabase/auth": "0.7.0-beta"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
