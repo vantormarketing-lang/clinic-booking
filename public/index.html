@@ -21,6 +21,11 @@ body::after{content:"";position:fixed;inset:-24%;z-index:-1;pointer-events:none;
 @keyframes orvanaFogDrift{0%{transform:translate3d(-3%,1%,0) scale(1);background-position:0% 40%}50%{transform:translate3d(2%,-2%,0) scale(1.04);background-position:60% 70%}100%{transform:translate3d(4%,2%,0) scale(1.08);background-position:100% 15%}}
 @keyframes orvanaSmokeFlow{0%{transform:translate3d(2%,3%,0) rotate(-2deg) scale(1);background-position:0% 100%}100%{transform:translate3d(-3%,-3%,0) rotate(2deg) scale(1.06);background-position:100% 0%}}
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
+
+/* Smoke layer stacking fix: render above page background, behind content */
+body{position:relative;isolation:isolate!important}
+body::before,body::after{z-index:0!important}
+.brand-header,main{position:relative!important;z-index:2!important}
 </style><body><header class="brand-header"><h1 id="clinic"><span class="logo-letter l1">O</span><span class="logo-letter l2">r</span><span class="logo-letter l3">v</span><span class="logo-letter l4">a</span><span class="logo-letter l5">n</span><span class="logo-letter l6">a</span></h1><p class="brand-tagline" id="welcome"><span class="tag-burgundy">CLINIC</span><span class="tag-white"> · CARE THAT </span><span class="tag-feels">FEELS</span><span class="tag-white"> PERSONAL</span></p></header><main>
 <section id="doctorSec"><h2>١. الدكتور</h2><div id="docs" class="options"></div></section>
 <section id="daysSec" class="hidden"><h2>٢. اليوم</h2><button class="cta stepback" id="backDoctor" type="button">رجوع للأطباء</button><div id="days" class="options"></div></section>
