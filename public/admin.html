@@ -12,7 +12,7 @@
 <p class="foot">لوحة تجريبية — لا تستخدم بيانات مرضى حقيقية في بيئة الاختبار.</p></main>
 <script src="/admin-auth.bundle.js"></script><script>
 const $=id=>document.getElementById(id);let token="",staff=null;
-function showView(view){document.querySelectorAll("#dashboard .view").forEach(v=>v.classList.add("hidden"));$("view"+({summary:"Summary",appointments:"Appointments",doctors:"Doctors"})[view]).classList.remove("hidden");document.querySelectorAll("#navtabs button").forEach(b=>b.classList.toggle("active",b.dataset.view===view))}
+function showView(view,historyPush=true){document.querySelectorAll("#dashboard .view").forEach(v=>v.classList.add("hidden"));$("view"+({summary:"Summary",appointments:"Appointments",doctors:"Doctors"})[view]).classList.remove("hidden");document.querySelectorAll("#navtabs button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(historyPush){const u=new URL(location.href);u.searchParams.set("adminPage",view);history.pushState({adminPage:view},"",u)}}\nwindow.addEventListener("popstate",()=>{const view=new URLSearchParams(location.search).get("adminPage");if(["summary","appointments","doctors"].includes(view)&&!$("dashboard").classList.contains("hidden"))showView(view,false)});
 $("navtabs").onclick=e=>{const b=e.target.closest("button[data-view]");if(b)showView(b.dataset.view)};
 function message(el,text,error=false){el.textContent=text;el.className="message"+(error?" error":"");el.classList.remove("hidden")}
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
