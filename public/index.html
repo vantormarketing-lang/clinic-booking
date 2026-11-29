@@ -57,12 +57,20 @@ body{position:relative!important;isolation:isolate!important;background:#222a34!
 @keyframes orvanaSmokeLayerA{from{transform:translate(-3%,2%) scale(1)}to{transform:translate(4%,-3%) scale(1.08)}}
 @keyframes orvanaSmokeLayerB{from{transform:translate(3%,-2%) rotate(-2deg) scale(1.02)}to{transform:translate(-4%,3%) rotate(2deg) scale(1.1)}}
 .brand-header,main{position:relative!important;z-index:2!important}
+
+/* ORVANA fog v3: real animated cloud-like gradients on a dedicated visible overlay */
+.orvana-smoke{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;pointer-events:none!important;opacity:1!important;mix-blend-mode:screen!important;background-repeat:no-repeat!important;will-change:transform,background-position!important}
+.orvana-smoke-a{background-image:radial-gradient(ellipse 62% 36% at 12% 26%,rgba(227,237,248,.40),transparent 68%),radial-gradient(ellipse 64% 34% at 78% 44%,rgba(204,218,233,.33),transparent 70%),radial-gradient(ellipse 52% 30% at 42% 88%,rgba(233,241,249,.26),transparent 70%)!important;filter:blur(20px)!important;animation:orvanaSmokeLayerA 14s ease-in-out infinite alternate!important}
+.orvana-smoke-b{background-image:radial-gradient(ellipse 48% 28% at 36% 56%,rgba(244,249,255,.28),transparent 68%),radial-gradient(ellipse 52% 30% at 92% 18%,rgba(190,207,224,.26),transparent 70%),radial-gradient(ellipse 55% 28% at 14% 92%,rgba(215,226,239,.24),transparent 70%)!important;filter:blur(34px)!important;animation:orvanaSmokeLayerB 19s ease-in-out infinite alternate!important}
+@keyframes orvanaSmokeLayerA{from{transform:translate(-5%,2%) scale(1.02)}to{transform:translate(5%,-4%) scale(1.13)}}
+@keyframes orvanaSmokeLayerB{from{transform:translate(4%,-3%) rotate(-3deg) scale(1.06)}to{transform:translate(-5%,4%) rotate(3deg) scale(1.16)}}
+header,main{position:relative!important;z-index:2!important}
 </style><body><div class="orvana-smoke orvana-smoke-a" aria-hidden="true"></div><div class="orvana-smoke orvana-smoke-b" aria-hidden="true"></div><header class="brand-header"><h1 id="clinic"><span class="logo-letter l1">O</span><span class="logo-letter l2">r</span><span class="logo-letter l3">v</span><span class="logo-letter l4">a</span><span class="logo-letter l5">n</span><span class="logo-letter l6">a</span></h1><p class="brand-tagline" id="welcome"><span class="tag-burgundy">CLINIC</span><span class="tag-white"> · CARE THAT </span><span class="tag-feels">FEELS</span><span class="tag-white"> PERSONAL</span></p></header><main>
-<section id="doctorSec"><h2>١. الدكتور</h2><div id="docs" class="options"></div></section>
+<section id="doctorSec"><h2 class="booking-title"><span>اختار الحجز بتاعك</span><i aria-hidden="true"></i></h2><div id="docs" class="options"></div></section>
 <section id="daysSec" class="hidden"><h2>٢. اليوم</h2><button class="cta stepback" id="backDoctor" type="button">رجوع للأطباء</button><div id="days" class="options"></div></section>
 <section id="slotsSec" class="hidden"><h2>٣. الميعاد</h2><button class="cta stepback" id="backDay" type="button">رجوع للأيام</button><div id="slots" class="options"></div></section>
 <section id="formSec" class="hidden"><h2>٤. بيانات الحجز</h2><button class="cta stepback" id="backSlots" type="button">رجوع للمواعيد</button><input id="name" placeholder="الاسم بالكامل"><input id="phone" inputmode="numeric" placeholder="رقم الموبايل 01xxxxxxxxx"><select id="type"><option value="checkup">كشف</option><option value="consultation">استشارة</option><option value="followup">إعادة</option></select><button class="cta" id="book">تأكيد الحجز</button><div id="msg"></div></section>
-<p class="muted">حجز مواعيد إلكتروني</p></main><script>
+<p class="muted brand-foot"><span class="calendar-mark" aria-hidden="true">▦</span><span>ORVANA</span></p></main><script>
 const slug=new URLSearchParams(location.search).get("c")||"demo-clinic", $=id=>document.getElementById(id);let clinic,doctors=[],sched=[],doc,day,slot;
 function goPage(page,replace=false){const u=new URL(location.href);u.searchParams.set("step",page);history[replace?"replaceState":"pushState"]({bookingStep:page},"",u);}
 function currentPage(){return new URLSearchParams(location.search).get("step")||"doctor";}
