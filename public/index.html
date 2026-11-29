@@ -71,6 +71,13 @@ header,main{position:relative!important;z-index:2!important}
 .booking-title span{background:linear-gradient(100deg,#ffffff 0%,#d9f4ff 38%,#b6ffe8 76%,#f4fbff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 0 20px rgba(196,236,255,.16)}
 .booking-title i{display:block;width:42px;height:2px;border-radius:5px;background:linear-gradient(90deg,#c7f3ff,#fff,#b6ffe8);box-shadow:0 0 12px rgba(192,239,255,.3)}
 .doctor-label{margin:0 0 12px!important;text-align:right!important;font-size:1rem!important;font-weight:650!important;color:#f5f9ff!important}
+/* Booking heading: small English text framed by illuminated dots; tagline contrast refresh */
+.booking-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;text-align:center!important;font-size:.92rem!important;margin:2px 0 16px!important;color:#f7f8fa!important;font-weight:600!important;letter-spacing:.045em!important}
+.booking-title span{color:#f7f8fa!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;text-shadow:none!important}
+.booking-title i{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;background:#f4f7fb!important;box-shadow:0 0 8px rgba(255,255,255,.7),0 0 15px rgba(240,245,250,.28)!important}
+.doctor-label{color:#f5f6f8!important}
+.tag-burgundy,.tag-feels{color:#f8e7d2!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;text-shadow:0 0 10px rgba(255,231,204,.16)!important}
+.tag-white{color:#f9fbfd!important}
 </style><body><div class="orvana-smoke orvana-smoke-a" aria-hidden="true"></div><div class="orvana-smoke orvana-smoke-b" aria-hidden="true"></div><header class="brand-header"><h1 id="clinic"><span class="logo-letter l1">O</span><span class="logo-letter l2">r</span><span class="logo-letter l3">v</span><span class="logo-letter l4">a</span><span class="logo-letter l5">n</span><span class="logo-letter l6">a</span></h1><p class="brand-tagline" id="welcome"><span class="tag-burgundy">CLINIC</span><span class="tag-white"> · CARE THAT </span><span class="tag-feels">FEELS</span><span class="tag-white"> PERSONAL</span></p></header><main>
 <section id="doctorSec"><h2 class="booking-title"><span>اختار الحجز بتاعك</span><i aria-hidden="true"></i></h2><h3 class="doctor-label">الدكتور</h3><div id="docs" class="options"></div></section>
 <section id="daysSec" class="hidden"><h2>٢. اليوم</h2><button class="cta stepback" id="backDoctor" type="button">رجوع للأطباء</button><div id="days" class="options"></div></section>
