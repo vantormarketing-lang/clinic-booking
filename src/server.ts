@@ -22,4 +22,16 @@ app.get("/health",(_q,r)=>r.json({ok:true}));
 app.get("/health/db",async(_q,r)=>{try{await pool.query("SELECT 1");r.json({ok:true,database:true});}catch{r.status(503).json({ok:false,database:false});}});
 app.use((e:any,_q:any,r:any,_n:any)=>{console.error("Request error",e?.message);r.status(500).json({error:"internal_error"});});
 const port=Number(process.env.PORT||3000);
-app.listen(port,()=>console.log("Clinic API on "+port));
+// Apply the additive doctor-location schema migration to the DATABASE_URL this service actually uses.
+// This avoids the app crashing when Railway points to a database branch missing the column.
+async function start(){
+  try{
+    await pool.query("ALTER TABLE public.doctors ADD COLUMN IF NOT EXISTS address text");
+    const identity=await pool.query("SELECT current_database() AS db, current_schema() AS schema, EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='doctors' AND column_name='address') AS doctor_address_column");
+    console.log("DB startup migration ok",identity.rows[0]);
+  }catch(e:any){
+    console.error("DB startup migration failed",e?.code||e?.message);
+  }
+  app.listen(port,()=>console.log("Clinic API on "+port));
+}
+void start();
