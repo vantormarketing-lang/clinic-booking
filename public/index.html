@@ -65,12 +65,18 @@ body{position:relative!important;isolation:isolate!important;background:#222a34!
 @keyframes orvanaSmokeLayerA{from{transform:translate(-5%,2%) scale(1.02)}to{transform:translate(5%,-4%) scale(1.13)}}
 @keyframes orvanaSmokeLayerB{from{transform:translate(4%,-3%) rotate(-3deg) scale(1.06)}to{transform:translate(-5%,4%) rotate(3deg) scale(1.16)}}
 header,main{position:relative!important;z-index:2!important}
+
+/* Requested typography and title alignment */
+.booking-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;text-align:center!important;font-size:clamp(1.25rem,4vw,1.7rem)!important;margin:2px 0 16px!important;color:#fff!important;font-weight:800!important}
+.booking-title span{background:linear-gradient(100deg,#ffffff 0%,#d9f4ff 38%,#b6ffe8 76%,#f4fbff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 0 20px rgba(196,236,255,.16)}
+.booking-title i{display:block;width:42px;height:2px;border-radius:5px;background:linear-gradient(90deg,#c7f3ff,#fff,#b6ffe8);box-shadow:0 0 12px rgba(192,239,255,.3)}
+.doctor-label{margin:0 0 12px!important;text-align:right!important;font-size:1rem!important;font-weight:650!important;color:#f5f9ff!important}
 </style><body><div class="orvana-smoke orvana-smoke-a" aria-hidden="true"></div><div class="orvana-smoke orvana-smoke-b" aria-hidden="true"></div><header class="brand-header"><h1 id="clinic"><span class="logo-letter l1">O</span><span class="logo-letter l2">r</span><span class="logo-letter l3">v</span><span class="logo-letter l4">a</span><span class="logo-letter l5">n</span><span class="logo-letter l6">a</span></h1><p class="brand-tagline" id="welcome"><span class="tag-burgundy">CLINIC</span><span class="tag-white"> · CARE THAT </span><span class="tag-feels">FEELS</span><span class="tag-white"> PERSONAL</span></p></header><main>
-<section id="doctorSec"><h2 class="booking-title"><span>اختار الحجز بتاعك</span><i aria-hidden="true"></i></h2><div id="docs" class="options"></div></section>
+<section id="doctorSec"><h2 class="booking-title"><span>اختار الحجز بتاعك</span><i aria-hidden="true"></i></h2><h3 class="doctor-label">الدكتور</h3><div id="docs" class="options"></div></section>
 <section id="daysSec" class="hidden"><h2>٢. اليوم</h2><button class="cta stepback" id="backDoctor" type="button">رجوع للأطباء</button><div id="days" class="options"></div></section>
 <section id="slotsSec" class="hidden"><h2>٣. الميعاد</h2><button class="cta stepback" id="backDay" type="button">رجوع للأيام</button><div id="slots" class="options"></div></section>
 <section id="formSec" class="hidden"><h2>٤. بيانات الحجز</h2><button class="cta stepback" id="backSlots" type="button">رجوع للمواعيد</button><input id="name" placeholder="الاسم بالكامل"><input id="phone" inputmode="numeric" placeholder="رقم الموبايل 01xxxxxxxxx"><select id="type"><option value="checkup">كشف</option><option value="consultation">استشارة</option><option value="followup">إعادة</option></select><button class="cta" id="book">تأكيد الحجز</button><div id="msg"></div></section>
-<p class="muted brand-foot"><span class="calendar-mark" aria-hidden="true">▦</span><span>ORVANA</span></p></main><script>
+</main><script>
 const slug=new URLSearchParams(location.search).get("c")||"demo-clinic", $=id=>document.getElementById(id);let clinic,doctors=[],sched=[],doc,day,slot;
 function goPage(page,replace=false){const u=new URL(location.href);u.searchParams.set("step",page);history[replace?"replaceState":"pushState"]({bookingStep:page},"",u);}
 function currentPage(){return new URLSearchParams(location.search).get("step")||"doctor";}
