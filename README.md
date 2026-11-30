@@ -2,83 +2,104 @@
 
 Arabic clinic booking site, Express API, Neon Postgres, and a role-based staff dashboard.
 
+Release review date: 30 November 2026.
+
 ## Application addresses
 
 - Public website: https://orvana-clinic.pages.dev/
 - Admin dashboard: https://orvana-clinic.pages.dev/admin.html
-- First account setup: https://orvana-clinic.pages.dev/admin-setup.html
+- First owner setup: https://orvana-clinic.pages.dev/admin-setup.html
 - API service: https://clinic-booking-api-production-128b50ae.up.railway.app
-- Active release branch: `main-site-upgrade`
+- Source branch: `main-site-upgrade`
 - Backup Pages project: https://clinic-booking-azx.pages.dev/
 
-The addresses above identify the configured targets. They do not, by themselves, confirm that the latest Git commit has reached the live services.
+The `pages.dev` host is a deployment address. A clinic-owned custom domain has not been attached.
 
-## Current application capabilities
+## Verified capabilities
 
 ### Public booking site
-- Clinic profile, contact details, active doctors, and schedules.
-- Fourteen specialty cards with the center/left/right carousel and separate doctor selection.
+- Fourteen specialty cards with center/left/right carousel navigation and a separate doctor-selection screen.
 - Doctor availability based on weekly schedules, existing appointments, and doctor time off.
-- Booking form validates Egyptian mobile numbers, visit type, clinic, doctor, future date, and working hours.
-- Booking writes are transactional. The database exclusion constraint rejects overlapping bookings.
-- The public API has request validation, a request-size limit, rate limiting, security headers, and a CORS allowlist.
+- Booking validation for clinic, active doctor, Egyptian mobile format, future dates, visit type, and scheduled working hours.
+- Transactional booking writes and a database exclusion constraint that rejects overlapping appointments.
+- High-contrast name/mobile inputs and dark, readable visit-type dropdown options.
+- Public request validation, request-size limit, rate limiting, security headers, and CORS allowlist.
 
 ### Staff administration
-- Neon Auth email/password sign-in, staff session identity, and explicit sign-out.
-- Roles: owner, receptionist, and doctor.
+- Neon Auth email/password login and sign-out.
+- Staff roles: owner, receptionist, and doctor.
 - Appointment search by date range and role-limited status changes.
-- Doctor cards with owner-only profile editing, fee and slot length, location editing, map preview, account linking, and active/inactive controls.
-- Owner-only doctor creation and weekly schedule editing. Schedule updates reject invalid times and overlapping intervals.
-- Owner-only staff management for receptionist and doctor accounts.
-- First-owner registration is one-time and protected by `OWNER_BOOTSTRAP_TOKEN`.
+- Owner-only doctor creation and profile updates, including specialty, fee, visit length, location, and active/inactive state.
+- Owner-only weekly schedule management. Invalid intervals and overlaps are rejected.
+- Doctor-to-account association and doctor-specific appointment scoping.
+- Owner-only receptionist/doctor staff provisioning and team management.
+- First-owner bootstrap is protected by a one-time environment secret; once an owner exists, the bootstrap route refuses further use.
 
-### Database and startup
-- Neon Postgres is the source of truth.
-- On startup, the API takes a database advisory lock and applies the checked-in additive migrations before it begins listening.
-- Startup fails closed if required doctor-link and location schema is missing.
+### Runtime and database security
+- Neon Postgres production branch is used by the Railway API.
+- Production schema migrations have been applied after a manual snapshot.
+- The API startup checks required schema and fails closed if it is missing; runtime startup no longer runs DDL.
+- Railway uses a pooled Neon connection with certificate verification.
+- API database access uses the limited `orvana_api_runtime` role: read/write on application tables, and only the needed `id`, `name`, and `email` columns from `neon_auth.user`. It cannot create database objects or read Neon Auth account tables.
+- Neon Auth JWT verification checks EdDSA signatures and validates both issuer and audience against the Auth origin.
+- Neon Auth trusts `https://orvana-clinic.pages.dev`; localhost origins are disabled.
 - `GET /health` checks the process; `GET /health/db` checks database connectivity and required schema.
 
-## Database environments
+## Current deployment state
 
-The Neon project contains separate branches. The `production` branch is the intended production database. The `clinic-db-test-clean` branch contains test staff and synthetic appointment records.
+- GitHub CI for the current booking-form contrast commit passed TypeScript build, tests, and production Docker image build.
+- Cloudflare Pages checks for `orvana-clinic` and the backup `clinic-booking` completed successfully for that commit.
+- Railway API deployment on `main-site-upgrade` completed successfully; the runtime reported the required schema present and the Railway `/health/db` health check passed. One replica is online with no active warning or critical notifications.
+- Historical failed deployment attempts remain in Railway's recent-failure window, but the active deployment is healthy.
 
-**Do not copy test patient or appointment rows into production, and do not enter real patient data until the release checks below pass.** The production branch has clinic and doctor setup data, but it currently has no staff account, no appointments, and no patients. The test branch contains test-only records.
+The deployment source is connected to `main-site-upgrade`. A fresh Railway deployment may be triggered when the backend changes; a static-only booking-form styling update is served by Cloudflare Pages.
 
-## Required production service configuration
+## Database environments and records
 
-The Railway API service must be configured to use the production Neon branch. Confirm these values in Railway's environment settings; do not put secrets in GitHub:
+The Neon project has a `production` branch and isolated test branches.
 
-- `DATABASE_URL`: pooled connection string for the intended production branch.
-- `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_ISSUER`, and `NEON_AUTH_AUDIENCE`: all from that same production branch.
-- `OWNER_BOOTSTRAP_TOKEN`: a strong, one-time bootstrap secret, stored only as a Railway secret.
-- `CORS_ORIGIN`: the exact public website origin, currently `https://orvana-clinic.pages.dev`.
-- `PORT`: supplied by Railway at runtime.
+**Production branch facts at the release review:**
+- One clinic record (`demo-clinic`, displayed as `عيادة النور`).
+- Two active doctors.
+- Nine weekly schedule intervals.
+- Zero staff accounts, zero appointments, zero patients, and zero doctor-account links.
+- Doctor-specific addresses are not populated.
 
-Neon Auth's production branch currently trusts `https://orvana-clinic.pages.dev` and has localhost origins disabled. Its email/password sign-in is enabled. The configured email sender is still Neon shared SMTP; configure a clinic-branded SMTP provider before treating email delivery as a fully branded production feature.
+The `clinic-db-test-clean` branch contains synthetic staff/appointment test records. Never copy its patient or appointment rows into production.
 
-## Release verification checklist
+A synthetic booking-overlap test was run on the isolated test branch. The first appointment was accepted, an overlapping attempt was rejected by the database constraint, and the temporary patient/appointment records were removed. No test booking or patient was added to production.
 
-Do not mark the site production-ready until all of these are verified on the live services:
+## Backups
 
-1. The Railway service is deploying this branch and the latest commit, and is using the Neon `production` branch — not a test branch.
-2. Railway variables are verified without exposing their secret values.
-3. The API health and database-schema health endpoints return healthy responses.
-4. The first owner is registered successfully using the bootstrap token; subsequent unapproved signups do not receive staff access.
-5. Owner, receptionist, and doctor accounts are tested with synthetic users, including doctor-to-doctor data isolation and blocked role transitions.
-6. A synthetic booking is created on an isolated test branch; overlapping booking attempts are confirmed to fail safely.
-7. Cloudflare Pages is confirmed to publish the latest front-end commit and its same-origin API proxy reaches the Railway API.
-8. A backup/restore plan is configured and a restore drill is documented.
-9. Clinic-specific privacy notice, retention policy, contact details, and notification-provider requirements are agreed before real patient records are used.
+A manual Neon snapshot named `ORVANA pre-release backup 2026-11-30` was created for the production branch before schema changes. It expires on 30 December 2026.
 
-## Known release limitations
+Automatic snapshot scheduling is currently unavailable for this Neon project, so a recurring backup schedule has not been configured. Keep this manual snapshot until a replacement backup/restore process is arranged.
 
-- Live Railway settings, variables, deployment state, and logs still need an authorized Railway project connection with sufficient permissions.
-- The production branch currently has no owner/staff account. Owner setup cannot finish until `OWNER_BOOTSTRAP_TOKEN` is configured on the API service.
-- The production branch currently has no scheduled Neon snapshots configured.
-- No live end-to-end or concurrency booking test has been run against production. Test the booking workflow on an isolated branch only.
-- No outbound WhatsApp/SMS appointment-notification provider is currently wired into the booking flow.
-- Doctor-specific addresses are not yet populated in production; owners can set them in the dashboard.
-- The current `pages.dev` address is a deployment hostname. A clinic-owned custom domain must be selected and configured separately if required.
+## First owner setup
+
+The production branch currently has no staff account. The Railway service has the one-time `OWNER_BOOTSTRAP_TOKEN` configured.
+
+To activate the owner account:
+1. Open https://orvana-clinic.pages.dev/admin-setup.html
+2. Create the clinic owner's email/password account.
+3. Enter the one-time bootstrap token supplied with the handoff.
+4. Sign in at https://orvana-clinic.pages.dev/admin.html
+
+Do not put the bootstrap token in GitHub or send it to staff. After the first owner is created, the API's first-owner route is locked by the staff-count check. The owner can then add reception and doctor accounts from the team area.
+
+Neon Auth currently uses the shared Neon email sender. A clinic-branded SMTP provider is not configured.
+
+## Final clinic-specific items before real patient records
+
+The technical deployment and schema checks are passing, but these clinic-owned details still need confirmation:
+- Verify the clinic phone and WhatsApp contact values before displaying them to patients.
+- Add each doctor's actual clinic address/location in the owner dashboard.
+- Confirm the clinic's final public domain if it will not use the `pages.dev` address.
+- Approve a patient privacy notice and data-retention policy appropriate to the clinic.
+- Choose a WhatsApp/SMS/email notification provider and configure its credentials before promising automatic appointment reminders.
+- Test the owner, receptionist, and doctor workflows with synthetic accounts before staff begin using real patient records.
+
+Do not add real patient information until the first owner is created, the clinic contacts and doctor locations are confirmed, and the clinic approves its privacy and retention terms.
 
 ## Local development and tests
 
@@ -91,4 +112,4 @@ npm test
 npm start
 ```
 
-Use only an isolated Neon test branch for local development and integration tests. Never commit `.env`, database credentials, Auth keys, or bootstrap secrets.
+Use an isolated Neon test branch for local development and integration tests. Never commit `.env`, database credentials, Auth keys, or bootstrap secrets.
