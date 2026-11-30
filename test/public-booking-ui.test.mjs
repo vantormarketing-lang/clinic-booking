@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 
-test("public booking page uses the Railway API and not the legacy Supabase client", async () => {
+test("public booking page uses the Cloudflare API proxy to Railway, not the legacy Supabase client", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const rootHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.equal(rootHtml, html, "root and public booking entrypoints must remain identical");
