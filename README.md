@@ -32,7 +32,7 @@ The `pages.dev` host is a deployment address. A clinic-owned custom domain has n
 - Owner-only doctor creation and profile updates, including specialty, fee, visit length, location, and active/inactive state.
 - Owner-only weekly schedule management. Invalid intervals and overlaps are rejected.
 - Doctor-to-account association and doctor-specific appointment scoping.
-- Owner-only receptionist/doctor staff provisioning and team management.
+- Owner-only receptionist/doctor staff provisioning. Employees create a Neon Auth account first from the staff signup page; the owner then assigns receptionist access or links a doctor account to the correct doctor profile.
 - First-owner bootstrap is protected by a one-time environment secret; once an owner exists, the bootstrap route refuses further use.
 
 ### Runtime and database security
@@ -47,12 +47,12 @@ The `pages.dev` host is a deployment address. A clinic-owned custom domain has n
 
 ## Current deployment state
 
-- GitHub CI for the current booking-form contrast commit passed TypeScript build, tests, and production Docker image build.
-- Cloudflare Pages checks for `orvana-clinic` and the backup `clinic-booking` completed successfully for that commit.
-- Railway API deployment on `main-site-upgrade` completed successfully; the runtime reported the required schema present and the Railway `/health/db` health check passed. One replica is online with no active warning or critical notifications.
-- Historical failed deployment attempts remain in Railway's recent-failure window, but the active deployment is healthy.
+- The last independently confirmed successful GitHub build, production Docker build, and Cloudflare Pages production check in this project history were for commit `451db6ad27fa2b99cb5219deccfc95fecd6f92de`.
+- The branch has since received further frontend changes to connect the designed public booking page to the Railway API, load specialties from active doctors, and calculate available slots using the clinic timezone. The automated deployment status for these newer commits has not yet been independently confirmed.
+- Railway's API was previously deployed successfully with its database schema health check passing. The current live deployment status should be confirmed in Railway before relying on a new API/backend release.
+- The API backend was not changed in the latest public-page and team-onboarding updates. Those updates are frontend/static changes and are expected to deploy through the connected Cloudflare Pages branch.
 
-The deployment source is connected to `main-site-upgrade`. A fresh Railway deployment may be triggered when the backend changes; a static-only booking-form styling update is served by Cloudflare Pages.
+Do not treat a source-branch commit as live until the corresponding Cloudflare Pages deployment completes successfully. Use an isolated Neon test branch for booking integration tests, never production patient records.
 
 ## Database environments and records
 
@@ -62,7 +62,7 @@ The Neon project has a `production` branch and isolated test branches.
 - One clinic record (`demo-clinic`, displayed as `عيادة النور`).
 - Two active doctors.
 - Nine weekly schedule intervals.
-- One owner account is registered; receptionist and doctor staff accounts have not been added yet.
+- One owner account is registered; no receptionist or doctor staff accounts have been added yet.
 - Zero doctor-account links, appointments, and patients.
 - Doctor-specific addresses are not populated.
 
@@ -76,19 +76,16 @@ A manual Neon snapshot named `ORVANA pre-release backup 2026-11-30` was created 
 
 Automatic snapshot scheduling is currently unavailable for this Neon project, so a recurring backup schedule has not been configured. Keep this manual snapshot until a replacement backup/restore process is arranged.
 
-## First owner setup
+## Staff account setup
 
-The production branch currently has no staff account. The Railway service has the one-time `OWNER_BOOTSTRAP_TOKEN` configured.
+The first owner account is already registered in the production database. Sign in at https://orvana-clinic.pages.dev/admin.html. Do not run the first-owner bootstrap flow again.
 
-To activate the owner account:
-1. Open https://orvana-clinic.pages.dev/admin-setup.html
-2. Create the clinic owner's email/password account.
-3. Enter the one-time bootstrap token supplied with the handoff.
-4. Sign in at https://orvana-clinic.pages.dev/admin.html
+To add an employee:
+1. The employee creates a Neon Auth email/password account at https://orvana-clinic.pages.dev/admin-setup.html.
+2. The employee gives the owner the same email address used for signup.
+3. The owner opens the **الفريق** section in the admin dashboard and adds that email as receptionist, or selects the matching doctor profile when adding a doctor account.
 
-Do not put the bootstrap token in GitHub or send it to staff. After the first owner is created, the API's first-owner route is locked by the staff-count check. The owner can then add reception and doctor accounts from the team area.
-
-Neon Auth currently uses the shared Neon email sender. A clinic-branded SMTP provider is not configured.
+The team API only assigns roles to accounts that already exist in Neon Auth. It does not create or invite accounts itself. Neon Auth currently uses the shared Neon email sender; a clinic-branded SMTP provider is not configured.
 
 ## Final clinic-specific items before real patient records
 
