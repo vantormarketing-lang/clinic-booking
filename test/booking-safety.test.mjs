@@ -86,3 +86,17 @@ test("specialty back button and browser history restore the correct full-page vi
   assert.match(html, /window\.addEventListener\("popstate",\(\)=>renderBookingStep\(currentPage\(\)\)\)/);
   assert.match(html, /doctors:"doctorsSec"/);
 });
+
+test("specialty cards render before API requests and remain visible if the backend is unavailable", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const load = html.slice(html.indexOf("async function load()"), html.indexOf("const sphereStage"));
+  assert.ok(load.indexOf("renderSpecialtySphere(cats,sb)") < load.indexOf("Promise.all("));
+  assert.match(html, /visibility:visible!important;pointer-events:auto/);
+  assert.match(html, /bookingDataReady=false/);
+  assert.match(html, /تعذر تحميل بيانات الأطباء حاليًا/);
+});
+test("clinic, doctors and schedules load together without blocking specialty rendering", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /Promise\.all\(\[api\("\/public\/"\+encodeURIComponent\(slug\)\),api\("\/public\/"\+encodeURIComponent\(slug\)\+"\/doctors"\),api\("\/public\/"\+encodeURIComponent\(slug\)\+"\/schedules"\)\]\)/);
+  assert.match(html, /bookingDataReady=true/);
+});
