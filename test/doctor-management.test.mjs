@@ -86,3 +86,11 @@ test("weekly schedule input validates weekdays, times, interval order and overla
   assert.match(routes, /overlapping_intervals/);
   assert.match(routes, /z\.array\(scheduleEntry\)\.max\(28\)/);
 });
+
+test("doctor creation, schedule changes, profile changes and team additions are audit logged", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /doctor\.created/);
+  assert.match(routes, /doctor\.schedule_updated/);
+  assert.match(routes, /doctor\.profile_updated/);
+  assert.match(routes, /team\.member_added/);
+});
