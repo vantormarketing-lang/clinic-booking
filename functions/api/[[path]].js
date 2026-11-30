@@ -2,7 +2,7 @@ const UPSTREAM = "https://clinic-booking-api-production-128b50ae.up.railway.app"
 
 export function buildUpstreamUrl(requestUrl) {
   const url = new URL(requestUrl);
-  const route = url.pathname.replace(/^\\/api/, "");
+  const route = url.pathname.replace(/^\/api/, "");
   const upstreamPath = route === "/health" || route === "/health/db"
     ? route
     : "/api" + route;
