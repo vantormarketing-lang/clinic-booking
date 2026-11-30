@@ -10,6 +10,7 @@ test("API verifies the production database schema before listening without DDL p
   assert.match(server, /doctor_clinic_unique/);
   assert.match(server, /booking_idempotency/);
   assert.match(server, /audit_events/);
+  assert.match(server, /idempotency_request_hash/);
   assert.ok(server.indexOf("await verifySchema()") < server.indexOf("app.listen"));
   assert.doesNotMatch(server, /ALTER TABLE|CREATE TABLE|CREATE INDEX|runMigrations/);
 });
