@@ -23,7 +23,7 @@ app.get("/health/db",async(_q,r)=>{
   try{
     const {rows}=await pool.query(`
       SELECT
-        to_regclass('public.doctor_staff_links') IS NOT NULL AS doctor_staff_links,
+        to_regclass('public.doctor_staff_links') IS NOT NULL AS doctor_staff_links,\n        to_regclass('public.booking_idempotency') IS NOT NULL AS booking_idempotency,\n        to_regclass('public.audit_events') IS NOT NULL AS audit_events,
         EXISTS (
           SELECT 1 FROM information_schema.columns
           WHERE table_schema='public' AND table_name='doctors' AND column_name='address'
@@ -35,7 +35,7 @@ app.get("/health/db",async(_q,r)=>{
         ) AS doctor_clinic_unique
     `);
     const checks=rows[0];
-    const schemaReady=Boolean(checks?.doctor_staff_links&&checks?.doctor_address&&checks?.doctor_clinic_unique);
+    const schemaReady=Boolean(checks?.doctor_staff_links&&checks?.doctor_address&&checks?.doctor_clinic_unique&&checks?.booking_idempotency&&checks?.audit_events);
     return r.status(schemaReady?200:503).json({ok:schemaReady,database:true,schema:schemaReady,checks});
   }catch{
     return r.status(503).json({ok:false,database:false,schema:false});
@@ -63,7 +63,7 @@ async function verifySchema(){
       ) AS doctor_clinic_unique
   `);
   const ready=rows[0];
-  if(!ready?.doctor_staff_links||!ready?.doctor_address||!ready?.doctor_clinic_unique){
+  if(!ready?.doctor_staff_links||!ready?.doctor_address||!ready?.doctor_clinic_unique||!ready?.booking_idempotency||!ready?.audit_events){
     throw new Error("required_database_schema_missing");
   }
   console.log("Database schema ready",ready);
