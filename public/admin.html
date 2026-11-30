@@ -62,7 +62,7 @@ window.addEventListener("popstate",()=>{const view=new URLSearchParams(location.
 $("navtabs").onclick=e=>{const b=e.target.closest("button[data-view]");if(b)showView(b.dataset.view)};
 function message(el,text,error=false){el.textContent=text;el.className="message"+(error?" error":"");el.classList.remove("hidden")}
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-const today=localDate(new Date());$("from").value=today;$("to").value=today;
+const today=localDate(new Date());const rangeEnd=new Date();rangeEnd.setDate(rangeEnd.getDate()+30);$("from").value=today;$("to").value=localDate(rangeEnd);
 async function api(path,opts={}){const r=await fetch("/api"+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(opts.headers||{})}});let j;try{j=await r.json()}catch{j={}}if(!r.ok)throw Error(j.error||"HTTP "+r.status);return j}
 async function enterDashboard(accessToken,preferredView="summary"){
   token=accessToken;
