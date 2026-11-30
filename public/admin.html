@@ -40,7 +40,18 @@ button{min-width:0;max-width:100%;padding:11px 16px;border:1px solid transparent
 <nav id="navtabs" class="navtabs hidden" aria-label="التنقل داخل الإدارة"><button type="button" data-view="summary" class="active">الرئيسية</button><button type="button" data-view="appointments">المواعيد</button><button type="button" data-view="doctors">الأطباء</button><button type="button" data-view="team" id="teamTab" class="hidden">الفريق</button></nav>
 <section id="dashboard" class="hidden"><div class="dashboard-heading"><div><p class="eyebrow">ORVANA · MANAGEMENT</p><h2>لوحة إدارة العيادة</h2><p>إدارة المواعيد والأطباء وصلاحيات فريق العمل من مكان واحد.</p></div><span class="session-pill">جلسة إدارة نشطة</span></div><div id="globalmsg" class="message hidden" role="status" aria-live="polite"></div><div id="viewSummary" class="panel view"><div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>نظرة عامة</h2><p>بيانات الجلسة وحركة المواعيد الحالية.</p></div></div><div class="cards"><div class="stat"><strong id="staffname">—</strong><small>المستخدم</small></div><div class="stat"><strong id="role">—</strong><small>الصلاحية</small></div><div class="stat"><strong id="count">—</strong><small>المواعيد خلال الفترة</small></div></div></div>
 <section id="viewAppointments" class="panel view hidden"><div class="section-heading"><div><p class="eyebrow">SCHEDULE</p><h2>إدارة المواعيد</h2><p>ابحث في الحجوزات حسب الفترة، وراجع حالتها أو حدّثها.</p></div></div><div class="grid"><div class="field"><label>من</label><input type="date" id="from"></div><div class="field"><label>إلى</label><input type="date" id="to"></div></div><div class="actions"><button id="refresh">تحديث</button></div><div id="appmsg" class="message hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>المريض</th><th>الهاتف</th><th>الدكتور</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>تغيير الحالة</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section id="viewDoctors" class="panel view hidden"><div class="section-heading"><div><p class="eyebrow">DOCTORS</p><h2>إدارة الأطباء</h2><p>راجع حالة ظهور كل طبيب، وحدّث موقعه أو اربط حسابه الوظيفي. أدوات الإدارة متاحة للمالك فقط.</p></div></div><div id="doctors" class="grid"></div></section>
+<section id="viewDoctors" class="panel view hidden"><div class="section-heading"><div><p class="eyebrow">DOCTORS</p><h2>إدارة الأطباء</h2><p>أضف الأطباء وحدّث بياناتهم وساعات عملهم ومواقعهم واربط حساباتهم.</p></div></div>
+<div id="newDoctorPanel" class="doctor-control-panel admin-create-doctor hidden">
+  <p class="doctor-control-title">إضافة طبيب جديد</p>
+  <div class="grid">
+    <div class="field"><label for="newDoctorName">اسم الطبيب</label><input id="newDoctorName" maxlength="120" placeholder="اسم الطبيب"></div>
+    <div class="field"><label for="newDoctorSpecialty">التخصص</label><input id="newDoctorSpecialty" maxlength="120" placeholder="التخصص الطبي"></div>
+    <div class="field"><label for="newDoctorSlotMinutes">مدة الكشف بالدقائق</label><input id="newDoctorSlotMinutes" type="number" min="5" max="240" step="5" value="20"></div>
+    <div class="field"><label for="newDoctorFee">سعر الكشف (جنيه)</label><input id="newDoctorFee" type="number" min="0" step="1" placeholder="اختياري"></div>
+  </div>
+  <div class="actions"><button type="button" id="createDoctor">إضافة الطبيب</button></div>
+</div>
+<div id="doctors" class="grid"></div></section>
 <section id="viewTeam" class="panel view hidden">
   <div class="section-heading"><div><p class="eyebrow">TEAM & ACCESS</p><h2>إدارة الفريق والصلاحيات</h2><p>أضف موظفي الاستقبال أو اربط حساب الطبيب بالدكتور الصحيح.</p></div></div>
   <p>الموظف ينشئ حسابه أولًا من صفحة إنشاء الحساب، وبعدها يضيفه المالك هنا عن طريق البريد الإلكتروني.</p>
@@ -82,7 +93,7 @@ $("connect").onclick=async()=>{
     $("logout").classList.remove("hidden");
     showView("summary");
     $("welcome").textContent="متصل بحساب الموظف";
-    $("teamTab").classList.toggle("hidden",staff.staff.role!=="owner");
+    $("teamTab").classList.toggle("hidden",staff.staff.role!=="owner");$("newDoctorPanel").classList.toggle("hidden",staff.staff.role!=="owner");
     await refresh();
   }catch(e){
     try{await window.clinicAuth?.signOut?.()}catch{}
@@ -99,44 +110,108 @@ function dashboardMessage(text,error=false){const el=$("globalmsg");el.textConte
 async function loadDoctors(){
   const list=await api("/staff/doctors"),container=$("doctors");container.textContent="";
   if(!list.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="لا توجد بيانات أطباء مسجلة حاليًا.";container.append(empty);return}
+  const days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   list.forEach(d=>{
     const card=document.createElement("article");card.className="doctor-card";
     const head=document.createElement("div");head.className="doctor-card-head";
     const info=document.createElement("div");info.className="doctor-info";
     const name=document.createElement("h3");name.textContent=d.name||"طبيب بدون اسم";
-    const details=document.createElement("p");details.textContent=[d.specialty||"تخصص غير محدد",d.linked_user_id?"حساب موظف مرتبط":"لا يوجد حساب دكتور مرتبط"].join(" · ");
+    const details=document.createElement("p");details.textContent=[d.specialty||"تخصص غير محدد",d.fee!=null?"الكشف "+d.fee+" جنيه":"السعر غير محدد",d.slot_minutes+" دقيقة"].join(" · ");
     info.append(name,details);
     const status=document.createElement("span");status.className="status-pill"+(d.is_active?"":" off");status.textContent=d.is_active?"ظاهر للحجز":"متوقف عن الحجز";
     head.append(info,status);card.append(head);
     if(staff.staff.role==="owner"){
       const controls=document.createElement("div");controls.className="doctor-controls";
+
+      const profilePanel=document.createElement("div");profilePanel.className="doctor-control-panel";
+      const profileTitle=document.createElement("p");profileTitle.className="doctor-control-title";profileTitle.textContent="بيانات الطبيب";
+      const profileGrid=document.createElement("div");profileGrid.className="grid";
+      const field=(labelText,control)=>{
+        const wrap=document.createElement("div");wrap.className="doctor-field";
+        const label=document.createElement("label");label.textContent=labelText;wrap.append(label,control);return wrap;
+      };
+      const profileName=document.createElement("input");profileName.value=d.name||"";profileName.maxLength=120;profileName.setAttribute("aria-label","اسم الطبيب");
+      const specialty=document.createElement("input");specialty.value=d.specialty||"";specialty.maxLength=120;specialty.setAttribute("aria-label","تخصص الطبيب");
+      const slotMinutes=document.createElement("input");slotMinutes.type="number";slotMinutes.min="5";slotMinutes.max="240";slotMinutes.step="5";slotMinutes.value=String(d.slot_minutes||20);slotMinutes.setAttribute("aria-label","مدة الحجز بالدقائق");
+      const fee=document.createElement("input");fee.type="number";fee.min="0";fee.step="1";fee.value=d.fee==null?"":String(d.fee);fee.placeholder="اختياري";fee.setAttribute("aria-label","سعر الكشف");
+      profileGrid.append(field("الاسم",profileName),field("التخصص",specialty),field("مدة الكشف بالدقائق",slotMinutes),field("سعر الكشف بالجنيه",fee));
+      const profileActions=document.createElement("div");profileActions.className="doctor-actions";
+      const saveProfile=document.createElement("button");saveProfile.className="subtle";saveProfile.textContent="حفظ بيانات الطبيب";
+      saveProfile.onclick=async()=>{
+        const nameValue=profileName.value.trim(),minutes=Number(slotMinutes.value),feeValue=fee.value.trim()===""?null:Number(fee.value);
+        if(nameValue.length<2||!Number.isInteger(minutes)||minutes<5||minutes>240|| (feeValue!==null&&(!Number.isFinite(feeValue)||feeValue<0))){dashboardMessage("راجع الاسم ومدة الكشف والسعر قبل الحفظ",true);return}
+        saveProfile.disabled=true;
+        try{await api("/staff/doctors/"+d.id,{method:"PATCH",body:JSON.stringify({name:nameValue,specialty:specialty.value.trim()||null,slotMinutes:minutes,fee:feeValue})});dashboardMessage("تم حفظ بيانات الطبيب");await loadDoctors()}
+        catch(e){dashboardMessage("تعذر حفظ بيانات الطبيب: "+e.message,true)}
+        finally{saveProfile.disabled=false}
+      };
+      profileActions.append(saveProfile);profilePanel.append(profileTitle,profileGrid,profileActions);
+
       const locationPanel=document.createElement("div");locationPanel.className="doctor-control-panel";
       const locationTitle=document.createElement("p");locationTitle.className="doctor-control-title";locationTitle.textContent="موقع الطبيب";
-      const locationField=document.createElement("div");locationField.className="doctor-field";
-      const locationLabel=document.createElement("label");locationLabel.textContent="العنوان أو وصف الموقع";
-      const locinput=document.createElement("input");locinput.type="text";locinput.placeholder="أدخل عنوان العيادة أو موقع الطبيب";locinput.value=d.address||"";locinput.setAttribute("aria-label","عنوان أو موقع الطبيب");
-      locationField.append(locationLabel,locinput);
+      const locationField=field("العنوان أو وصف الموقع",document.createElement("input"));
+      const locinput=locationField.querySelector("input");locinput.placeholder="أدخل عنوان العيادة أو موقع الطبيب";locinput.value=d.address||"";locinput.setAttribute("aria-label","عنوان أو موقع الطبيب");
       const locationActions=document.createElement("div");locationActions.className="doctor-actions";
       const locsave=document.createElement("button");locsave.className="subtle";locsave.textContent="حفظ الموقع";
       locsave.onclick=async()=>{locsave.disabled=true;try{const val=locinput.value.trim();await api("/staff/doctors/"+d.id+"/address",{method:"PATCH",body:JSON.stringify({address:val})});dashboardMessage(val?"تم حفظ موقع الطبيب بنجاح":"تم حذف موقع الطبيب");await loadDoctors()}catch(e){dashboardMessage("تعذر حفظ الموقع: "+e.message,true)}finally{locsave.disabled=false}};
       const locpreview=document.createElement("button");locpreview.className="subtle";locpreview.textContent="معاينة على الخريطة";
       locpreview.onclick=()=>{const val=locinput.value.trim();if(!val){dashboardMessage("أدخل عنوانًا أولًا لمعاينته على الخريطة",true);return}window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(val),"_blank","noopener,noreferrer")};
       locationActions.append(locsave,locpreview);locationPanel.append(locationTitle,locationField,locationActions);
+
       const accountPanel=document.createElement("div");accountPanel.className="doctor-control-panel";
       const accountTitle=document.createElement("p");accountTitle.className="doctor-control-title";accountTitle.textContent="ربط حساب الطبيب";
-      const accountField=document.createElement("div");accountField.className="doctor-field";
-      const accountLabel=document.createElement("label");accountLabel.textContent="معرّف مستخدم Neon Auth";
-      const userField=document.createElement("input");userField.type="text";userField.placeholder="الصق معرّف المستخدم";userField.value=d.linked_user_id||"";userField.setAttribute("aria-label","معرف مستخدم Neon Auth");
-      accountField.append(accountLabel,userField);
+      const accountField=field("معرّف مستخدم Neon Auth",document.createElement("input"));
+      const userField=accountField.querySelector("input");userField.placeholder="الصق معرّف المستخدم";userField.value=d.linked_user_id||"";userField.setAttribute("aria-label","معرف مستخدم Neon Auth");
       const accountActions=document.createElement("div");accountActions.className="doctor-actions";
       const linkBtn=document.createElement("button");linkBtn.className="subtle";linkBtn.textContent=d.linked_user_id?"تحديث ربط الحساب":"ربط الحساب";
       linkBtn.onclick=async()=>{const userId=userField.value.trim();if(!userId){dashboardMessage("أدخل معرّف المستخدم أولًا",true);return}linkBtn.disabled=true;try{await api("/staff/doctors/"+d.id+"/link",{method:"POST",body:JSON.stringify({userId})});dashboardMessage("تم ربط الحساب بالطبيب بنجاح");await loadDoctors()}catch(e){dashboardMessage("تعذر ربط الحساب: "+e.message,true)}finally{linkBtn.disabled=false}};
       accountActions.append(linkBtn);accountPanel.append(accountTitle,accountField,accountActions);
-      controls.append(locationPanel,accountPanel);card.append(controls);
+
+      const schedulePanel=document.createElement("div");schedulePanel.className="doctor-control-panel schedule-panel";
+      const scheduleDetails=document.createElement("details");scheduleDetails.className="schedule-details";
+      const scheduleSummary=document.createElement("summary");scheduleSummary.textContent="إدارة ساعات العمل الأسبوعية";
+      const scheduleContent=document.createElement("div");scheduleContent.className="schedule-content";
+      const scheduleRows=document.createElement("div");scheduleRows.className="schedule-rows";
+      const scheduleActions=document.createElement("div");scheduleActions.className="doctor-actions";
+      const addInterval=document.createElement("button");addInterval.className="subtle";addInterval.textContent="إضافة فترة";
+      const saveSchedule=document.createElement("button");saveSchedule.textContent="حفظ الجدول الأسبوعي";
+      const scheduleHint=document.createElement("p");scheduleHint.className="schedule-hint";scheduleHint.textContent="أضف فترة منفصلة لكل يوم عمل. لا يمكن حفظ فترات متداخلة.";
+      const addScheduleRow=(item={weekday:"",start_time:"",end_time:""})=>{
+        const row=document.createElement("div");row.className="schedule-row";
+        const daySelect=document.createElement("select");daySelect.className="schedule-day";daySelect.setAttribute("aria-label","يوم العمل");
+        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="اختر اليوم";daySelect.append(placeholder);
+        days.forEach((day,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=day;daySelect.append(option)});
+        daySelect.value=item.weekday==null?"":String(item.weekday);
+        const start=document.createElement("input");start.type="time";start.className="schedule-start";start.value=(item.start_time||"").slice(0,5);start.setAttribute("aria-label","بداية الدوام");
+        const end=document.createElement("input");end.type="time";end.className="schedule-end";end.value=(item.end_time||"").slice(0,5);end.setAttribute("aria-label","نهاية الدوام");
+        const remove=document.createElement("button");remove.type="button";remove.className="subtle schedule-remove";remove.textContent="إزالة";remove.onclick=()=>row.remove();
+        row.append(daySelect,start,end,remove);scheduleRows.append(row);
+      };
+      const loadSchedule=async()=>{
+        scheduleRows.textContent="";
+        try{const records=await api("/staff/doctors/"+d.id+"/schedules");records.forEach(addScheduleRow);if(!records.length){const empty=document.createElement("p");empty.className="schedule-hint";empty.textContent="لم يتم تحديد ساعات عمل لهذا الطبيب بعد.";scheduleRows.append(empty)}}
+        catch(e){const error=document.createElement("p");error.className="schedule-hint";error.textContent="تعذر تحميل الجدول: "+e.message;scheduleRows.append(error)}
+      };
+      addInterval.onclick=()=>{if(!scheduleRows.querySelector(".schedule-row"))scheduleRows.textContent="";addScheduleRow()};
+      saveSchedule.onclick=async()=>{
+        const rows=[...scheduleRows.querySelectorAll(".schedule-row")];
+        const entries=rows.map(row=>({weekday:row.querySelector(".schedule-day").value,startTime:row.querySelector(".schedule-start").value,endTime:row.querySelector(".schedule-end").value}));
+        if(entries.some(x=>x.weekday===""||!x.startTime||!x.endTime)){dashboardMessage("أكمل اليوم ووقت البداية والنهاية لكل فترة",true);return}
+        const normalized=entries.map(x=>({...x,weekday:Number(x.weekday)}));
+        if(normalized.some(x=>x.startTime>=x.endTime)){dashboardMessage("وقت نهاية كل فترة يجب أن يكون بعد وقت بدايتها",true);return}
+        if(normalized.length===0&&!window.confirm("هل تريد حذف كل ساعات العمل لهذا الطبيب؟ لن تظهر له مواعيد للحجز."))return;
+        saveSchedule.disabled=true;
+        try{await api("/staff/doctors/"+d.id+"/schedules",{method:"PUT",body:JSON.stringify({schedules:normalized})});dashboardMessage("تم حفظ ساعات العمل الأسبوعية");await loadSchedule()}
+        catch(e){dashboardMessage("تعذر حفظ الجدول: "+e.message,true)}
+        finally{saveSchedule.disabled=false}
+      };
+      scheduleActions.append(addInterval,saveSchedule);scheduleContent.append(scheduleHint,scheduleRows,scheduleActions);scheduleDetails.append(scheduleSummary,scheduleContent);schedulePanel.append(scheduleDetails);
+      controls.append(profilePanel,locationPanel,accountPanel,schedulePanel);card.append(controls);
     }
     const toggle=document.createElement("button");toggle.className="subtle doctor-toggle";toggle.textContent=d.is_active?"إيقاف ظهور الطبيب للحجز":"تفعيل الطبيب للحجز";toggle.disabled=staff.staff.role!=="owner";
     toggle.onclick=async()=>{toggle.disabled=true;try{await api("/staff/doctors/"+d.id,{method:"PATCH",body:JSON.stringify({isActive:!d.is_active})});dashboardMessage(d.is_active?"تم إيقاف ظهور الطبيب للحجز":"تم تفعيل ظهور الطبيب للحجز");await loadDoctors()}catch(e){dashboardMessage("تعذر تغيير حالة الطبيب: "+e.message,true)}finally{toggle.disabled=false}};
     card.append(toggle);container.append(card);
+    if(staff.staff.role==="owner")void loadSchedule();
   });
 }
 
@@ -156,6 +231,14 @@ async function loadTeam(){
     if(!team.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="لا يوجد موظفون";tr.append(td);$("teamRows").append(tr)}
   }catch(e){message($("teammsg"),"تعذر تحميل الفريق: "+e.message,true)}
 }
+$("createDoctor").onclick=async()=>{
+  const name=$("newDoctorName").value.trim(),specialty=$("newDoctorSpecialty").value.trim()||null,slotMinutes=Number($("newDoctorSlotMinutes").value),feeText=$("newDoctorFee").value.trim(),fee=feeText===""?null:Number(feeText);
+  if(name.length<2||!Number.isInteger(slotMinutes)||slotMinutes<5||slotMinutes>240||(fee!==null&&(!Number.isFinite(fee)||fee<0))){dashboardMessage("راجع اسم الطبيب ومدة الكشف والسعر",true);return}
+  $("createDoctor").disabled=true;
+  try{await api("/staff/doctors",{method:"POST",body:JSON.stringify({name,specialty,slotMinutes,fee})});dashboardMessage("تمت إضافة الطبيب. أضف ساعات عمله قبل إتاحته للحجز.");$("newDoctorName").value="";$("newDoctorSpecialty").value="";$("newDoctorFee").value="";await loadDoctors()}
+  catch(e){dashboardMessage("تعذرت إضافة الطبيب: "+e.message,true)}
+  finally{$("createDoctor").disabled=false}
+};
 $("teamRole").onchange=()=>$("teamDoctorWrap").classList.toggle("hidden",$("teamRole").value!=="doctor");
 $("refreshTeam").onclick=loadTeam;
 $("addTeamMember").onclick=async()=>{
@@ -168,4 +251,17 @@ $("addTeamMember").onclick=async()=>{
   finally{$("addTeamMember").disabled=false}
 };
 $("refresh").onclick=refresh;$("logout").onclick=async()=>{try{await window.clinicAuth.signOut()}catch{}token="";staff=null;$("password").value="";$("dashboard").classList.add("hidden");$("navtabs").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden");$("welcome").textContent="دخول لوحة الإدارة ومتابعة المواعيد"};
-</script></body></html>
+</script><style id="doctor-schedule-editor-styles">
+.admin-create-doctor{margin:12px 0 18px;padding:18px}
+.admin-create-doctor .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.schedule-panel{padding:14px}
+.schedule-details>summary{cursor:pointer;color:#d9eef9;font-weight:750;list-style-position:inside}
+.schedule-content{display:grid;gap:10px;margin-top:12px}
+.schedule-rows{display:grid;gap:8px}
+.schedule-row{display:grid;grid-template-columns:minmax(110px,1fr) repeat(2,minmax(90px,1fr)) auto;gap:8px;align-items:center;min-width:0}
+.schedule-row input,.schedule-row select{min-width:0;width:100%;padding:9px}
+.schedule-row .schedule-remove{padding:8px 10px}
+.schedule-hint{margin:0;color:#9fb4c3;font-size:.82rem;line-height:1.6}
+.schedule-panel .doctor-actions button{flex:1 1 140px}
+@media(max-width:420px){.schedule-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.schedule-row .schedule-day{grid-column:1/-1}.schedule-row .schedule-remove{grid-column:1/-1}}
+</style></body></html>
