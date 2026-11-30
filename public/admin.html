@@ -155,7 +155,7 @@ async function loadDoctors(){
       const specialty=document.createElement("span");specialty.className="doctor-card-specialty";specialty.textContent=doctor.specialty||"التخصص غير محدد";
       const fee=document.createElement("span");fee.className="doctor-card-fee";fee.textContent=doctor.fee==null?"سعر الكشف غير محدد":Number(doctor.fee).toLocaleString("ar-EG")+" جنيه";
       const hint=document.createElement("small");hint.className="doctor-card-hint";hint.textContent="اضغط لعرض التفاصيل";
-      card.append(name,specialty,fee,hint);card.onclick=()=>{location.href="/admin-doctor.html?id="+encodeURIComponent(doctor.id)};container.append(card);
+      card.append(name,specialty,fee,hint);card.disabled=staff.staff.role!=="owner";if(staff.staff.role==="owner")card.onclick=()=>{location.href="/admin-doctor.html?id="+encodeURIComponent(doctor.id)};else hint.textContent="تفاصيل الطبيب متاحة لحساب المالك فقط";container.append(card);
     });
   }catch(error){
     const failed=document.createElement("div");failed.className="message error";failed.textContent="تعذر تحميل قائمة الأطباء: "+error.message;container.append(failed);
