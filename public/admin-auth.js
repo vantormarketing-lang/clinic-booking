@@ -8,6 +8,14 @@ const init = fetch("/api/config").then(async response => {
   return authClient;
 });
 window.clinicAuth = {
+  async signUp(email, password, name) {
+    const auth = await init;
+    const result = await auth.adapter.signUp.email({ email, password, name });
+    if (result?.error) throw new Error(result.error.message || "تعذر إنشاء الحساب");
+    const token = await auth.getJWTToken();
+    if (!token) throw new Error("تم إنشاء الحساب لكن لم يتم إصدار جلسة دخول");
+    return token;
+  },
   async login(email, password) {
     const auth = await init;
     const result = await auth.adapter.signIn.email({ email, password });
