@@ -122,3 +122,10 @@ test("legacy doctor step and stale doctor-step reloads return to the specialty c
   assert.match(html, /if\(!step\|\|step==="doctor"\|\|\(step==="doctors"&&!selectedSpecialty\)\)return "specialty"/);
   assert.match(html, /\["specialty","doctors","day","slot","details"\]\.includes\(step\)/);
 });
+\ntest("appointment status changes create staff audit events and owner-only audit endpoint is bounded", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /appointment\.status_changed/);
+  assert.match(routes, /api\.get\("\/staff\/audit",requireStaff,requireRole\("owner"\)/);
+  assert.match(routes, /\.max\(100\)\.default\(50\)/);
+  assert.match(routes, /void recordStaffAudit/);
+});
