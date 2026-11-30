@@ -53,6 +53,12 @@ test("doctor details and creation are separate full pages using the shared Neon 
   assert.match(detail, /doctorAddress/);
   assert.match(detail, /scheduleRows/);
   assert.match(detail, /saveLink/);
+  assert.match(detail, /HTTP 404/);
+  assert.match(detail, /\/staff\/doctors/);
+  assert.match(create, /error\.message!=="invalid_request"/);
+  assert.match(create, /isActive:false/);
+  assert.match(create, /\/address/);
+  assert.match(create, /\/schedules/);
   assert.match(create, /doctorSpecialty/);
   assert.match(create, /doctorFee/);
   assert.match(create, /doctorAddress/);
