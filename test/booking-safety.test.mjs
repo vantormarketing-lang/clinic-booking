@@ -50,3 +50,16 @@ test("booking flow matches the public specialty cards to doctor specialty aliase
   assert.match(html, /"طب أسنان":\["أسنان","طب أسنان"\]/);
   assert.match(html, /const accepted=aliases\[s\]\|\|\[s\]/);
 });
+
+test("specialty cards are generated only from active doctors returned by the API", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /new Set\(doctors\.map\(d=>specialtyName\(d\.specialty\)\)\)/);
+  assert.doesNotMatch(html, /const cats=\["طب عام","طب الأسرة","باطنة عامة"/);
+  assert.match(html, /"باطنة":"باطنة عامة"/);
+  assert.match(html, /"أسنان":"طب أسنان"/);
+});
+test("specialty card pointer selection uses Arabic specialty label, not combined English and Arabic text", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /g\.card\.querySelector\("\.specialty-ar"\)/);
+  assert.doesNotMatch(html, /chooseSpecialty\(g\.card\.textContent\)/);
+});
