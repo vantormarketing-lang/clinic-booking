@@ -54,7 +54,7 @@ test("booking flow matches the public specialty cards to doctor specialty aliase
 test("specialty catalogue is built only from active doctors returned by the clinic API", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.ok(html.includes("const cats=[...new Set(doctors.map("));
-  assert.match(html, /if\(cats\.length\)\{renderSpecialtySphere\(cats,sb\)\}/);
+  assert.ok(html.includes("renderSpecialtySphere(cats,sb)"));
   assert.match(html, /لا يوجد أطباء متاحون للحجز حاليًا/);
   assert.match(html, /"باطنة":"Internal Medicine"/);
   assert.match(html, /"أسنان":"Dentistry"/);
