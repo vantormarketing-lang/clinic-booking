@@ -9,10 +9,16 @@ test("admin UI is present and uses staff API, not direct database access", async
   assert.match(html, /\/staff\/doctors/);
   assert.doesNotMatch(html, /SUPABASE_KEY|DATABASE_URL|localStorage|sessionStorage/);
 });
-test("admin doctor controls are owner-gated and appointment status controls are role-gated", async () => {
-  const html = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
-  assert.match(html, /staff\.staff\.role!=="owner"/);
-  assert.match(html, /staff\.staff\.role==="owner"\|\|staff\.staff\.role==="receptionist"/);
+
+test("doctor detail editing and doctor creation live on separate owner-only pages", async () => {
+  const detail = await readFile(new URL("../public/admin-doctor.html", import.meta.url), "utf8");
+  const create = await readFile(new URL("../public/admin-doctor-new.html", import.meta.url), "utf8");
+  assert.match(detail, /role==="owner"/);
+  assert.match(detail, /saveProfile/);
+  assert.match(detail, /saveSchedule/);
+  assert.match(detail, /saveLink/);
+  assert.match(create, /session\.staff\.role!=="owner"/);
+  assert.match(create, /\/staff\/doctors/);
 });
 
 test("appointment status UI preserves current status without granting doctors forbidden transitions", async () => {
