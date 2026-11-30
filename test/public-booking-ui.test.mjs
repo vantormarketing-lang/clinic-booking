@@ -7,8 +7,8 @@ test("public booking page uses the Railway API and not the legacy Supabase clien
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const rootHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.equal(rootHtml, html, "root and public booking entrypoints must remain identical");
-  assert.match(html, /clinic-booking-api-production-128b50ae\\.up\\.railway\\.app\\/api/);
-  assert.match(html, /api\\("\/public\//);
+  assert.match(html, /clinic-booking-api-production-128b50ae\.up\.railway\.app\/api/);
+  assert.match(html, /api\("\/public\//);
   assert.match(html, /\/busy\?/);
   assert.match(html, /\/bookings/);
   assert.match(html, /new Set\(doctors\.map/);
@@ -27,7 +27,7 @@ test("public booking inline script parses successfully", async () => {
 
 test("booking page validates Egyptian mobile numbers and clinic-time scheduling", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /01\\d\{9\}/);
+  assert.match(html, /01\d\{9\}/);
   assert.match(html, /startsAt:slot\.toISOString\(\)/);
   assert.match(html, /clinicLocalTimeToUtc/);
   assert.match(html, /clinicTimeZone\(\)/);
