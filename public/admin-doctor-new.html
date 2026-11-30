@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORVANA | إضافة طبيب</title>
+<style>
+:root{color-scheme:dark;--text:#f2f7fb;--muted:#aebdca;--line:rgba(190,211,228,.18);--accent:#70cef3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#2a3c4b 0%,#1a2530 38%,#101720 100%);color:var(--text);font:16px/1.55 system-ui,Tahoma,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px clamp(14px,3vw,32px);border-bottom:1px solid var(--line);background:rgba(174,196,214,.09);backdrop-filter:blur(18px)}
+header h1{margin:0;font-size:1.3rem}a{color:#a9e6ff;text-decoration:none}
+main{width:min(100%,1000px);margin:auto;padding:22px clamp(12px,3vw,25px) 40px}
+.panel{margin:14px 0;padding:clamp(16px,2.4vw,24px);border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(194,211,225,.11),rgba(130,153,174,.07));box-shadow:0 12px 34px rgba(0,0,0,.18)}
+h2{margin:0 0 12px;font-size:1.15rem}.muted{color:var(--muted);margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:13px}.field{min-width:0}.field label{display:block;margin-bottom:6px;color:#c5d7e3;font-size:.88rem;font-weight:650}
+input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid rgba(180,205,225,.26);border-radius:11px;background:rgba(12,21,31,.82);color:#f4f8fc;font:inherit}
+button{border:1px solid transparent;border-radius:11px;padding:11px 16px;background:linear-gradient(120deg,#64c2eb,#8bdcf7);color:#10232e;font:700 .92rem system-ui,Tahoma,sans-serif;cursor:pointer}
+button.subtle{background:rgba(182,204,221,.10);color:#eef6fb;border-color:rgba(185,211,230,.22)}
+button:disabled{opacity:.6;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.message{padding:12px 14px;border-radius:11px;margin:12px 0;background:rgba(82,178,222,.12);border:1px solid rgba(112,206,243,.24);color:#d7f3ff}.error{background:rgba(220,95,105,.13);border-color:rgba(255,139,139,.25);color:#ffdada}.hidden{display:none!important}
+.schedule-rows{display:grid;gap:9px}.schedule-row{display:grid;grid-template-columns:minmax(125px,1fr) repeat(2,minmax(100px,1fr)) auto;gap:8px;align-items:center}.schedule-row input,.schedule-row select{min-width:0;width:100%;padding:9px}.schedule-hint{font-size:.82rem;color:var(--muted)}
+.checkline{display:flex;align-items:center;gap:9px;margin-top:14px;color:#d7e9f3}.checkline input{width:18px;height:18px;accent-color:#70cef3}
+@media(max-width:520px){header{align-items:flex-start;flex-wrap:wrap}.schedule-row{grid-template-columns:1fr 1fr}.schedule-row .day{grid-column:1/-1}.schedule-row button{grid-column:1/-1}}
+</style></head><body>
+<header><div><h1>إضافة طبيب جديد</h1><p class="muted">أدخل بيانات الطبيب وساعات عمله قبل إتاحته للحجز</p></div><a href="/admin.html?adminPage=doctors">العودة إلى قائمة الأطباء ←</a></header>
+<main><div id="pageMsg" class="message">جاري التحقق من صلاحية المالك...</div>
+<section id="createForm" class="hidden">
+ <section class="panel"><h2>البيانات الأساسية</h2><div class="grid">
+  <div class="field"><label for="doctorName">اسم الطبيب *</label><input id="doctorName" maxlength="120" placeholder="اسم الطبيب بالكامل"></div>
+  <div class="field"><label for="doctorSpecialty">التخصص *</label><input id="doctorSpecialty" maxlength="120" placeholder="التخصص الطبي"></div>
+  <div class="field"><label for="doctorFee">سعر الكشف بالجنيه</label><input id="doctorFee" type="number" min="0" step="1" placeholder="اختياري"></div>
+  <div class="field"><label for="doctorSlot">مدة الحجز بالدقائق *</label><input id="doctorSlot" type="number" min="5" max="240" step="5" value="20"></div>
+  <div class="field" style="grid-column:1/-1"><label for="doctorAddress">عنوان الطبيب أو موقع العيادة</label><input id="doctorAddress" maxlength="400" placeholder="اكتب العنوان أو وصف الموقع"></div>
+ </div><label class="checkline"><input id="doctorActive" type="checkbox" checked> إظهار الطبيب للحجز بعد الحفظ</label></section>
+ <section class="panel"><h2>ساعات العمل الأسبوعية</h2><p class="schedule-hint">أضف يومًا وفترة عمل واحدة على الأقل حتى يمكن إظهار الطبيب للحجز. يمكنك إضافة أكثر من فترة في اليوم.</p><div id="scheduleRows" class="schedule-rows"></div><div class="actions"><button type="button" class="subtle" id="addSchedule">إضافة فترة عمل</button></div></section>
+ <div class="actions"><button id="createDoctor">حفظ وإضافة الطبيب</button><button type="button" class="subtle" onclick="location.href='/admin.html?adminPage=doctors'">إلغاء</button></div>
+</section></main>
+<script src="/admin-auth.bundle.js"></script><script>
+const $=id=>document.getElementById(id),days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+let token="";
+function showMessage(text,error=false){$("pageMsg").textContent=text;$("pageMsg").className="message"+(error?" error":"")}
+async function api(path,options={}){const response=await fetch("/api"+path,{...options,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(options.headers||{})}});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||"HTTP "+response.status);return data}
+function addScheduleRow(){const row=document.createElement("div");row.className="schedule-row";const day=document.createElement("select");day.className="day";day.setAttribute("aria-label","يوم العمل");const empty=document.createElement("option");empty.value="";empty.textContent="اختر اليوم";day.append(empty);days.forEach((name,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=name;day.append(option)});const start=document.createElement("input");start.type="time";start.setAttribute("aria-label","وقت البداية");const end=document.createElement("input");end.type="time";end.setAttribute("aria-label","وقت النهاية");const remove=document.createElement("button");remove.type="button";remove.className="subtle";remove.textContent="إزالة";remove.onclick=()=>row.remove();row.append(day,start,end,remove);$("scheduleRows").append(row)}
+function collectSchedules(){const rows=[...$("scheduleRows").querySelectorAll(".schedule-row")];const entries=rows.map(row=>({weekday:row.querySelector(".day").value,startTime:row.querySelector('input[type="time"]:first-of-type').value,endTime:row.querySelector('input[type="time"]:last-of-type').value}));const filled=entries.filter(x=>x.weekday!==""||x.startTime||x.endTime);if(filled.some(x=>x.weekday===""||!x.startTime||!x.endTime))throw new Error("أكمل اليوم ووقت البداية والنهاية لكل فترة");const normalized=filled.map(x=>({...x,weekday:Number(x.weekday)}));if(normalized.some(x=>x.startTime>=x.endTime))throw new Error("وقت النهاية يجب أن يكون بعد وقت البداية");for(let day=0;day<7;day++){const same=normalized.filter(x=>x.weekday===day).sort((a,b)=>a.startTime.localeCompare(b.startTime));for(let i=1;i<same.length;i++)if(same[i].startTime<same[i-1].endTime)throw new Error("هناك فترات عمل متداخلة في نفس اليوم")}return normalized}
+async function init(){token=await window.clinicAuth.getToken();const session=await api("/staff/me");if(session.staff.role!=="owner")throw new Error("إضافة الأطباء متاحة للمالك فقط");$("createForm").classList.remove("hidden");$("pageMsg").classList.add("hidden");addScheduleRow()}
+$("addSchedule").onclick=()=>addScheduleRow();
+$("createDoctor").onclick=async()=>{
+ const name=$("doctorName").value.trim(),specialty=$("doctorSpecialty").value.trim(),slotMinutes=Number($("doctorSlot").value),feeText=$("doctorFee").value.trim(),fee=feeText===""?null:Number(feeText),address=$("doctorAddress").value.trim()||null,isActive=$("doctorActive").checked;
+ let schedules;try{schedules=collectSchedules()}catch(e){return showMessage(e.message,true)}
+ if(name.length<2||specialty.length<2||!Number.isInteger(slotMinutes)||slotMinutes<5||slotMinutes>240||(fee!==null&&(!Number.isFinite(fee)||fee<0)))return showMessage("راجع الاسم والتخصص ومدة الحجز والسعر",true);
+ if(isActive&&!schedules.length)return showMessage("أضف فترة عمل واحدة على الأقل قبل إظهار الطبيب للحجز",true);
+ $("createDoctor").disabled=true;
+ try{
+  let doctor;
+  try{
+   doctor=await api("/staff/doctors",{method:"POST",body:JSON.stringify({name,specialty,slotMinutes,fee,address,isActive,schedules})});
+  }catch(error){
+   if(error.message!=="invalid_request")throw error;
+   doctor=await api("/staff/doctors",{method:"POST",body:JSON.stringify({name,specialty,slotMinutes,fee})});
+   try{
+    await api("/staff/doctors/"+doctor.id,{method:"PATCH",body:JSON.stringify({isActive:false})});
+    await api("/staff/doctors/"+doctor.id+"/address",{method:"PATCH",body:JSON.stringify({address:address||""})});
+    await api("/staff/doctors/"+doctor.id+"/schedules",{method:"PUT",body:JSON.stringify({schedules})});
+    await api("/staff/doctors/"+doctor.id,{method:"PATCH",body:JSON.stringify({isActive})});
+    doctor.is_active=isActive;
+   }catch(saveError){
+    try{await api("/staff/doctors/"+doctor.id,{method:"PATCH",body:JSON.stringify({isActive:false})})}catch{}
+    showMessage("تم إنشاء سجل الطبيب، لكن تعذر استكمال الموقع أو ساعات العمل. تم إيقاف ظهوره للحجز؛ افتح بطاقته من قائمة الأطباء لاستكمال البيانات. "+saveError.message,true);
+    return;
+   }
+  }
+  showMessage("تمت إضافة الطبيب وحفظ بياناته وساعات عمله. جاري فتح صفحة التفاصيل.");
+  location.href="/admin-doctor.html?id="+encodeURIComponent(doctor.id);
+ }catch(e){showMessage("تعذرت إضافة الطبيب: "+e.message,true)}
+ finally{$("createDoctor").disabled=false}
+};
+init().catch(error=>showMessage(error.message+" — ارجع إلى الأدمن وسجّل الدخول بحساب المالك.",true));
+</script></body></html>

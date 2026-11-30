@@ -1,0 +1,254 @@
+<!doctype html><html lang="ar" dir="rtl"><style>
+/* Specialty carousel size and touch fixes */
+#specialtyStage{touch-action:pan-y!important;overflow:hidden!important;position:relative!important;isolation:isolate!important}
+#specialties .specialty-chip{position:absolute!important;left:50%!important;top:50%!important;width:min(220px,58vw)!important;min-width:0!important;height:118px!important;max-width:220px!important;padding:12px!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;font-size:1rem!important;line-height:1.25!important;transition:transform .28s ease,filter .28s ease,opacity .28s ease!important;pointer-events:auto!important;touch-action:pan-y!important;cursor:pointer!important}
+#specialties .sphere-center{transform:translate(-50%,-50%) scale(.82)!important}
+#specialties .sphere-next{width:min(185px,50vw)!important;height:108px!important}
+#specialties .sphere-far{width:min(155px,42vw)!important;height:95px!important}
+/* Final specialty tile sizing/tap/swipe */
+#specialtyStage{touch-action:pan-y!important;cursor:grab!important}
+#specialties .specialty-chip{width:min(180px,48vw)!important;height:112px!important;max-width:180px!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;pointer-events:auto!important;touch-action:pan-y!important;transition:transform .22s ease,filter .22s ease,opacity .22s ease!important}
+#specialties .sphere-center{transform:translate(-50%,-50%) scale(.86)!important}
+#specialties .sphere-next,#specialties .sphere-far{width:min(180px,48vw)!important;height:112px!important}
+
+/* Clean, conflict-free specialty carousel */
+#specialtyStage{height:250px!important;min-height:250px!important;position:relative!important;overflow:hidden!important;touch-action:none!important;cursor:grab!important;user-select:none!important;-webkit-user-select:none!important}
+#specialtyStage.dragging{cursor:grabbing!important}
+#specialties{position:absolute!important;inset:0!important;display:block!important;transform:none!important;overflow:visible!important}
+#specialties .specialty-chip{position:absolute!important;left:50%!important;top:50%!important;flex:none!important;width:158px!important;min-width:0!important;max-width:158px!important;height:88px!important;min-height:88px!important;max-height:88px!important;padding:10px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;border-radius:16px!important;font-size:.88rem!important;line-height:1.25!important;white-space:normal!important;transition:transform .25s ease,filter .25s ease,opacity .25s ease!important;touch-action:none!important;pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important;cursor:pointer!important}
+#specialties .sphere-center{background:linear-gradient(140deg,rgba(235,246,253,.35),rgba(164,195,220,.20))!important;border-color:rgba(245,250,255,.6)!important}
+@media(max-width:480px){#specialtyStage{height:230px!important;min-height:230px!important}#specialties .specialty-chip{width:140px!important;max-width:140px!important;height:82px!important;min-height:82px!important;max-height:82px!important;font-size:1.03rem!important}}
+
+
+/* ORVANA specialty cards: slightly larger readable labels */
+#specialties .specialty-chip{font-size:.96rem!important;line-height:1.35!important}
+@media(max-width:480px){#specialties .specialty-chip{font-size:.90rem!important;line-height:1.35!important}}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORVANA CLINIC | Book Your Visit</title><style>
+:root{--p:#0e948f;--bg:#f2f7f7;--card:white;--line:#d9e7e7;--mut:#667987}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma;background:var(--bg);color:#152e38}header{background:linear-gradient(125deg,#0a2934,#168681);color:white;text-align:center;padding:30px 14px}h1{margin:0}.brand-header h1{font-family:Arial,system-ui,sans-serif;font-weight:750;letter-spacing:.16em;font-size:clamp(2rem,7vw,3.2rem)}.brand-tagline{margin:4px 0 0;font:500 .78rem Arial,sans-serif;letter-spacing:.2em;color:#b7e7fa}main{max-width:720px;margin:auto;padding:16px}section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 8px 28px #143b420c}h2{font-size:1.1rem;margin:0 0 12px}.options{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.choice{flex:0 0 auto;width:auto;min-width:0;max-width:100%;padding:11px 18px;border:1px solid var(--line);border-radius:14px;background:white;text-align:center;cursor:pointer;color:inherit;white-space:normal}.choice.active{border-color:var(--p);background:#e8f6f5}.choice small{display:block;color:var(--mut);margin-top:4px}input,select{display:block;width:100%;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}.cta{width:100%;padding:14px;border:0;border-radius:12px;background:var(--p);color:white;font-weight:700;font:inherit;cursor:pointer}.hidden{display:none}.msg{margin-top:10px;padding:12px;border-radius:10px}.err{background:#fff0ed;color:#9d2920}.ok{background:#e8f8ed;color:#17643a}.muted{color:var(--mut);text-align:center;padding:10px}
+
+:root{--p:#62c8f4;--bg:#111820;--card:rgba(208,220,229,.09);--line:rgba(172,198,216,.24);--mut:#a6b9c8}body{background:linear-gradient(135deg,#260e18 0%,#451426 38%,#20131c 72%,#110e14 100%);color:#edf5fa;min-height:100vh;position:relative;isolation:isolate}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 12% 10%,rgba(151,48,83,.30),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(255,255,255,.075),transparent 36%),radial-gradient(ellipse at 50% 100%,rgba(91,20,48,.35),transparent 50%);filter:blur(24px);opacity:.9}header{background:linear-gradient(135deg,rgba(108,130,148,.3),rgba(67,174,221,.17));border-bottom:1px solid rgba(180,211,230,.2);backdrop-filter:blur(18px);padding:36px 16px}main{max-width:760px;padding:20px}section{background:rgba(177,194,208,.08);border:1px solid rgba(177,203,220,.22);border-radius:20px;backdrop-filter:blur(16px);box-shadow:0 12px 34px rgba(0,0,0,.2)}h2{color:#e7f5fc}.choice{background:rgba(178,199,216,.1);border:1px solid rgba(179,206,225,.22);color:#eef7fc;border-radius:15px;transition:all .18s}.choice:hover{background:rgba(93,191,239,.16);border-color:rgba(105,203,247,.5);transform:translateY(-2px)}.choice.active{border-color:#69c8f3;background:rgba(82,183,230,.23)}.choice small{color:#b8cedd}input,select{background:rgba(19,29,38,.78);border:1px solid rgba(180,204,222,.25);color:#edf7fc;border-radius:13px}input:focus,select:focus{outline:none;border-color:#69c8f3;box-shadow:0 0 0 3px rgba(105,200,243,.13)}.cta{background:linear-gradient(120deg,#58b9e8,#83d6f7);color:#10212c;border-radius:14px}.msg{background:rgba(88,187,229,.12);border:1px solid rgba(112,201,240,.22);color:#cdefff}.err{background:rgba(238,120,120,.13);color:#ffd6d6}.ok{background:rgba(115,214,160,.14);color:#bff3d5}.hidden{display:none!important}.stepback{margin-bottom:12px;width:auto;padding:10px 16px;font-size:.9rem}.brand-header h1{background:linear-gradient(135deg,#52d6a2 0%,#a5f3cf 52%,#3fbf91 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 22px rgba(72,204,151,.12);}.brand-header h1{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(2.45rem,8vw,3.9rem);letter-spacing:.075em;text-transform:none;line-height:1.1;}.brand-header h1{background:none!important;color:inherit!important;text-shadow:none!important}.logo-letter{display:inline-block;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;text-shadow:0 0 18px rgba(70,190,140,.08)}.logo-letter.l1{background-image:linear-gradient(145deg,#64172f,#8d2949)}.logo-letter.l2{background-image:linear-gradient(145deg,#ffffff,#f6f0f2)}.logo-letter.l3{background-image:linear-gradient(145deg,#4a1028,#75203d)}.logo-letter.l4{background-image:linear-gradient(145deg,#fff,#eee6e9)}.logo-letter.l5{background-image:linear-gradient(145deg,#61162f,#90304f)}.logo-letter.l6{background-image:linear-gradient(145deg,#fff,#f3e9ed)}.brand-header h1{direction:ltr;unicode-bidi:isolate;text-align:center}.brand-tagline{letter-spacing:.16em;font-weight:600}.tag-burgundy{color:#9b3556;text-shadow:0 0 12px rgba(119,33,61,.2)}.tag-white{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.08)}\n/* Silver Smoke background + visible silver glass booking cards */
+body{background:linear-gradient(135deg,#202630 0%,#3a414c 46%,#262c36 100%)!important;background-attachment:fixed!important;color:#f6eef2}
+body::before{background:radial-gradient(ellipse at 18% 12%,rgba(196,207,222,.18),transparent 46%),radial-gradient(ellipse at 82% 76%,rgba(142,157,177,.18),transparent 48%),radial-gradient(ellipse at 50% 55%,rgba(111,124,145,.10),transparent 58%)!important;filter:blur(30px)!important;opacity:.8!important}
+header{background:transparent!important;border-bottom:1px solid rgba(220,230,241,.12)!important;backdrop-filter:none!important}
+section{background:linear-gradient(145deg,rgba(224,232,241,.16),rgba(177,190,205,.07))!important;border:1px solid rgba(225,234,244,.28)!important;backdrop-filter:blur(20px)!important;box-shadow:0 14px 38px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.choice{background:linear-gradient(145deg,rgba(224,232,242,.23),rgba(165,180,199,.10))!important;border:1px solid rgba(227,237,248,.32)!important;color:#f6f8fb!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 5px 16px rgba(0,0,0,.13)!important;backdrop-filter:blur(18px)!important;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.choice:hover{background:linear-gradient(145deg,rgba(230,239,249,.32),rgba(180,195,210,.15))!important;border-color:rgba(239,246,252,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 22px rgba(0,0,0,.22),0 0 16px rgba(213,226,239,.08)!important;transform:translateY(-2px)}
+.choice.active{background:linear-gradient(145deg,rgba(242,247,252,.42),rgba(190,207,225,.2))!important;border-color:rgba(250,253,255,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 2px rgba(230,238,248,.12),0 9px 24px rgba(0,0,0,.24)!important;color:#fff!important}
+.choice small{color:#d6e0eb!important}
+input,select{background:rgba(195,207,220,.13)!important;border:1px solid rgba(225,235,245,.28)!important;color:#f6f8fb!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+input:focus,select:focus{border-color:rgba(242,248,255,.58)!important;box-shadow:0 0 0 3px rgba(210,224,238,.13)!important}
+.cta{background:linear-gradient(120deg,#b9c6d5,#eef3f8)!important;color:#202834!important;box-shadow:0 8px 20px rgba(0,0,0,.2)!important}
+.tag-burgundy,.tag-feels{background:linear-gradient(110deg,#53142c,#76213e,#4b1329);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+.brand-tagline .tag-white{color:#f8f3f6!important;text-shadow:none!important}
+/* Slow atmospheric smoke motion, subtle and decorative */
+body::before{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 22% 35%,rgba(213,222,235,.18),transparent 35%),radial-gradient(ellipse at 72% 62%,rgba(163,177,197,.20),transparent 40%),radial-gradient(ellipse at 48% 78%,rgba(230,236,244,.11),transparent 34%)!important;background-size:140% 130%!important;animation:orvanaFogDrift 26s ease-in-out infinite alternate!important;filter:blur(34px)!important;opacity:.75!important}
+body::after{content:"";position:fixed;inset:-24%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 25% 55%,rgba(220,229,239,.11),transparent 30%),radial-gradient(ellipse at 65% 30%,rgba(190,204,220,.13),transparent 32%),radial-gradient(ellipse at 85% 78%,rgba(145,160,180,.10),transparent 35%);background-size:160% 150%;filter:blur(42px);opacity:.48;animation:orvanaSmokeFlow 38s linear infinite alternate}
+@keyframes orvanaFogDrift{0%{transform:translate3d(-3%,1%,0) scale(1);background-position:0% 40%}50%{transform:translate3d(2%,-2%,0) scale(1.04);background-position:60% 70%}100%{transform:translate3d(4%,2%,0) scale(1.08);background-position:100% 15%}}
+@keyframes orvanaSmokeFlow{0%{transform:translate3d(2%,3%,0) rotate(-2deg) scale(1);background-position:0% 100%}100%{transform:translate3d(-3%,-3%,0) rotate(2deg) scale(1.06);background-position:100% 0%}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
+
+/* Smoke layer stacking fix: render above page background, behind content */
+body{position:relative;isolation:isolate!important}
+body::before,body::after{z-index:0!important}
+.brand-header,main{position:relative!important;z-index:2!important}
+
+/* ORVANA visual fix v2: stronger visible smoke + brighter silver glass */
+body{background:linear-gradient(120deg,#252b35 0%,#414956 38%,#2c333e 68%,#202630 100%)!important;background-attachment:fixed!important;overflow-x:hidden!important}
+body::before{inset:-30%!important;background:radial-gradient(ellipse at 18% 24%,rgba(232,239,247,.32),transparent 39%),radial-gradient(ellipse at 72% 64%,rgba(205,218,233,.28),transparent 43%),radial-gradient(ellipse at 42% 86%,rgba(174,190,210,.22),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(247,250,255,.17),transparent 34%)!important;filter:blur(24px)!important;opacity:.95!important;animation:orvanaFogDrift 18s ease-in-out infinite alternate!important}
+body::after{inset:-35%!important;background:radial-gradient(ellipse at 26% 58%,rgba(238,244,250,.22),transparent 34%),radial-gradient(ellipse at 68% 26%,rgba(215,226,238,.24),transparent 37%),radial-gradient(ellipse at 88% 82%,rgba(175,191,211,.20),transparent 38%)!important;filter:blur(32px)!important;opacity:.72!important;animation:orvanaSmokeFlow 24s ease-in-out infinite alternate!important}
+section{background:linear-gradient(135deg,rgba(239,245,251,.25),rgba(187,202,219,.15))!important;border:1px solid rgba(237,245,252,.38)!important;backdrop-filter:blur(24px)!important;box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22)!important}
+.choice{background:linear-gradient(135deg,rgba(240,247,253,.34),rgba(193,208,224,.20))!important;border-color:rgba(244,249,254,.46)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 7px 22px rgba(0,0,0,.18)!important;backdrop-filter:blur(22px)!important}
+.choice:hover{background:linear-gradient(135deg,rgba(250,253,255,.44),rgba(211,224,238,.28))!important;border-color:rgba(255,255,255,.66)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 26px rgba(0,0,0,.22),0 0 20px rgba(225,237,248,.11)!important}
+.choice.active{background:linear-gradient(135deg,rgba(250,253,255,.56),rgba(210,225,240,.36))!important;border-color:rgba(255,255,255,.82)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 0 2px rgba(245,250,255,.16),0 10px 26px rgba(0,0,0,.24)!important}
+
+/* ORVANA futuristic silver smoke: foreground-safe animated fog layers */
+body{background:linear-gradient(135deg,#171d25,#343d49 44%,#202833 72%,#161d26)!important;color:#f2f7fc!important;overflow-x:hidden!important}
+body::before{z-index:1!important;inset:-28%!important;opacity:.95!important;filter:blur(22px)!important;background:radial-gradient(ellipse at 15% 25%,rgba(240,247,255,.42),transparent 32%),radial-gradient(ellipse at 75% 58%,rgba(209,222,237,.38),transparent 36%),radial-gradient(ellipse at 48% 90%,rgba(179,194,212,.30),transparent 38%),radial-gradient(ellipse at 88% 16%,rgba(255,255,255,.25),transparent 28%)!important;animation:orvanaFogDrift 14s ease-in-out infinite alternate!important}
+body::after{z-index:1!important;inset:-32%!important;opacity:.8!important;filter:blur(30px)!important;background:radial-gradient(ellipse at 32% 72%,rgba(228,237,247,.30),transparent 33%),radial-gradient(ellipse at 66% 24%,rgba(197,212,228,.33),transparent 34%),radial-gradient(ellipse at 90% 78%,rgba(158,177,200,.27),transparent 36%)!important;animation:orvanaSmokeFlow 19s ease-in-out infinite alternate!important}
+header,main{position:relative!important;z-index:2!important}
+section{background:linear-gradient(140deg,rgba(227,239,249,.20),rgba(160,182,205,.11))!important;border:1px solid rgba(207,226,242,.30)!important;box-shadow:0 12px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)!important;backdrop-filter:blur(18px)!important}
+h2{color:#bdeaff!important;text-shadow:0 0 14px rgba(83,194,242,.14)!important;letter-spacing:.02em}
+.choice{background:linear-gradient(135deg,rgba(215,234,247,.20),rgba(132,165,191,.12))!important;border:1px solid rgba(167,218,245,.32)!important;color:#f3f9ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 5px 18px rgba(0,0,0,.17)!important;backdrop-filter:blur(16px)!important}
+.choice:hover{background:linear-gradient(135deg,rgba(138,218,255,.30),rgba(200,225,242,.18))!important;border-color:rgba(117,218,255,.62)!important;box-shadow:0 0 18px rgba(76,194,244,.15),0 8px 22px rgba(0,0,0,.2)!important}
+.choice.active{background:linear-gradient(135deg,rgba(94,201,244,.34),rgba(210,235,249,.20))!important;border-color:#8be2ff!important;box-shadow:0 0 0 1px rgba(110,218,255,.26),0 0 22px rgba(55,181,235,.18)!important;color:#fff!important}
+.choice small{color:#b9e7fb!important}
+
+/* ORVANA smoke layers: isolate from legacy pseudo-element stack */
+body::before,body::after{display:none!important;content:none!important}
+body{position:relative!important;isolation:isolate!important;background:#222a34!important;background-image:linear-gradient(125deg,#1c232c,#394452 45%,#252d38 75%,#1b222b)!important;min-height:100vh!important}
+.orvana-smoke{position:fixed;inset:-15%;pointer-events:none;z-index:0;opacity:1;will-change:transform;background-repeat:no-repeat}
+.orvana-smoke-a{background-image:radial-gradient(ellipse 45% 20% at 16% 34%,rgba(232,240,248,.24),transparent 70%),radial-gradient(ellipse 42% 19% at 66% 26%,rgba(211,224,237,.20),transparent 72%),radial-gradient(ellipse 55% 24% at 76% 78%,rgba(231,239,247,.17),transparent 70%),radial-gradient(ellipse 40% 20% at 24% 82%,rgba(188,203,220,.18),transparent 72%);filter:blur(18px);animation:orvanaSmokeLayerA 18s ease-in-out infinite alternate}
+.orvana-smoke-b{background-image:radial-gradient(ellipse 35% 15% at 34% 54%,rgba(245,249,253,.18),transparent 72%),radial-gradient(ellipse 48% 18% at 84% 42%,rgba(198,213,229,.20),transparent 72%),radial-gradient(ellipse 40% 18% at 54% 92%,rgba(227,235,244,.14),transparent 72%);filter:blur(28px);animation:orvanaSmokeLayerB 23s ease-in-out infinite alternate}
+@keyframes orvanaSmokeLayerA{from{transform:translate(-3%,2%) scale(1)}to{transform:translate(4%,-3%) scale(1.08)}}
+@keyframes orvanaSmokeLayerB{from{transform:translate(3%,-2%) rotate(-2deg) scale(1.02)}to{transform:translate(-4%,3%) rotate(2deg) scale(1.1)}}
+.brand-header,main{position:relative!important;z-index:2!important}
+
+/* ORVANA fog v3: real animated cloud-like gradients on a dedicated visible overlay */
+.orvana-smoke{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;pointer-events:none!important;opacity:1!important;mix-blend-mode:screen!important;background-repeat:no-repeat!important;will-change:transform,background-position!important}
+.orvana-smoke-a{background-image:radial-gradient(ellipse 62% 36% at 12% 26%,rgba(227,237,248,.40),transparent 68%),radial-gradient(ellipse 64% 34% at 78% 44%,rgba(204,218,233,.33),transparent 70%),radial-gradient(ellipse 52% 30% at 42% 88%,rgba(233,241,249,.26),transparent 70%)!important;filter:blur(20px)!important;animation:orvanaSmokeLayerA 14s ease-in-out infinite alternate!important}
+.orvana-smoke-b{background-image:radial-gradient(ellipse 48% 28% at 36% 56%,rgba(244,249,255,.28),transparent 68%),radial-gradient(ellipse 52% 30% at 92% 18%,rgba(190,207,224,.26),transparent 70%),radial-gradient(ellipse 55% 28% at 14% 92%,rgba(215,226,239,.24),transparent 70%)!important;filter:blur(34px)!important;animation:orvanaSmokeLayerB 19s ease-in-out infinite alternate!important}
+@keyframes orvanaSmokeLayerA{from{transform:translate(-5%,2%) scale(1.02)}to{transform:translate(5%,-4%) scale(1.13)}}
+@keyframes orvanaSmokeLayerB{from{transform:translate(4%,-3%) rotate(-3deg) scale(1.06)}to{transform:translate(-5%,4%) rotate(3deg) scale(1.16)}}
+header,main{position:relative!important;z-index:2!important}
+
+/* Requested typography and title alignment */
+.booking-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;text-align:center!important;font-size:clamp(1.25rem,4vw,1.7rem)!important;margin:2px 0 16px!important;color:#fff!important;font-weight:800!important}
+.booking-title span{background:linear-gradient(100deg,#ffffff 0%,#d9f4ff 38%,#b6ffe8 76%,#f4fbff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 0 20px rgba(196,236,255,.16)}
+.booking-title i{display:block;width:42px;height:2px;border-radius:5px;background:linear-gradient(90deg,#c7f3ff,#fff,#b6ffe8);box-shadow:0 0 12px rgba(192,239,255,.3)}
+.doctor-label{margin:0 0 12px!important;text-align:right!important;font-size:1rem!important;font-weight:650!important;color:#f5f9ff!important}
+/* Booking heading: small English text framed by illuminated dots; tagline contrast refresh */
+.booking-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;text-align:center!important;font-size:.92rem!important;margin:2px 0 16px!important;color:#f7f8fa!important;font-weight:600!important;letter-spacing:.045em!important}
+.booking-title span{color:#f7f8fa!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;text-shadow:none!important}
+.booking-title i{display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;background:#f4f7fb!important;box-shadow:0 0 8px rgba(255,255,255,.7),0 0 15px rgba(240,245,250,.28)!important}
+.doctor-label{color:#f5f6f8!important}
+.tag-burgundy,.tag-feels{color:#f8e7d2!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;text-shadow:0 0 10px rgba(255,231,204,.16)!important}
+.tag-white{color:#f9fbfd!important}
+.doctor-location{margin:12px 0;padding:13px;border:1px solid rgba(229,239,249,.28);border-radius:13px;background:linear-gradient(135deg,rgba(231,239,247,.14),rgba(170,190,210,.07));color:#f5f8fc}.doctor-location p{margin:8px 0;color:#f4f8fc}.doctor-location a{display:inline-block;color:#e8f5ff;text-decoration:underline;text-underline-offset:3px;font-weight:650}.step-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 16px;font-size:1.02rem;font-weight:750;letter-spacing:.01em;text-align:center}.step-heading:before,.step-heading:after{display:none!important;content:none!important}.step-heading{gap:0!important;color:#d9efff!important;text-shadow:0 0 10px rgba(150,205,235,.08)!important}.specialty-heading,.doctor-heading{color:#d9efff!important}#specialties .choice,#docs .choice{color:#e1f1fb!important;flex:0 0 auto!important;width:auto!important;min-width:fit-content!important;max-width:100%!important;padding:10px 17px!important;border-radius:14px!important;text-align:center!important;white-space:normal!important}.specialty-heading{flex-direction:column!important;gap:5px!important;margin:5px 0 18px!important}.specialty-heading .heading-glow{display:block;width:5px;height:5px;border-radius:50%;background:#d8f1ff;box-shadow:0 0 4px rgba(216,241,255,.4),0 0 8px rgba(216,241,255,.24)}
+/* ORVANA compact manual 3D specialty sphere */
+#specialtyStage{height:300px;max-width:100%;margin:4px auto 14px;position:relative;overflow:hidden;border-radius:18px;perspective:720px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at center,rgba(219,238,250,.08),transparent 70%)}
+#specialtyStage.dragging{cursor:grabbing}
+#specialtyStage:after{content:"اسحب لتدوير التخصصات";position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:.72rem;color:rgba(222,239,250,.6);pointer-events:none}
+#specialtySphere{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+#specialties{position:absolute;inset:0;display:block!important;transform-style:preserve-3d}
+#specialties .choice{position:absolute;top:50%;left:50%;padding:5px 8px!important;font-size:.68rem!important;line-height:1.2!important;border-radius:10px!important;white-space:normal!important;backface-visibility:hidden;transform-style:preserve-3d;max-width:108px;box-shadow:0 4px 12px rgba(0,0,0,.18)!important;cursor:pointer}
+#specialties .choice.active{border-color:rgba(240,250,255,.75)!important;background:rgba(205,231,246,.28)!important}
+@media(max-width:480px){#specialtyStage{height:265px}#specialties .choice{font-size:.7rem!important;padding:5px 8px!important}}
+
+/* Glass title plaques for booking steps */
+.step-heading{width:max-content!important;max-width:100%!important;margin:14px auto 18px!important;padding:10px 22px!important;border-radius:15px!important;background:linear-gradient(140deg,rgba(222,235,246,.20),rgba(170,194,215,.09))!important;border:1px solid rgba(218,234,246,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 8px 24px rgba(0,0,0,.16)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;color:#d9efff!important;text-shadow:0 0 12px rgba(160,211,240,.12)!important}
+.specialty-heading{gap:6px!important}
+
+/* Cream text + brighter matching glass title plaques, unified across steps */
+.step-heading,h2,section h2{color:#f1e6ce!important}
+.step-heading{background:linear-gradient(135deg,rgba(229,237,246,.24),rgba(172,196,218,.12))!important;border-color:rgba(224,236,246,.42)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 14px rgba(190,221,244,.13),0 10px 26px rgba(0,0,0,.18)!important}
+.step-heading,h2{ text-shadow:0 0 9px rgba(239,226,203,.13)!important}
+#doctorsSec{min-height:220px;padding:14px;border-radius:18px;background:linear-gradient(145deg,rgba(210,227,241,.11),rgba(153,180,204,.06));border:1px solid rgba(208,229,246,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 18px rgba(180,216,241,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#backSpecialties{width:auto;display:block;margin:0 auto 14px;padding:9px 16px;border:1px solid rgba(220,235,248,.3);background:linear-gradient(140deg,rgba(225,237,248,.18),rgba(161,189,212,.08));color:#f1e6ce;box-shadow:0 0 12px rgba(190,220,240,.12);border-radius:12px}
+
+/* Remove title dots; gradient burgundy-white lettering throughout the booking headings */
+.step-heading .heading-glow{display:none!important}
+.step-heading,h2,section h2{color:#fff!important;background-image:linear-gradient(105deg,#fff 0%,#f1dfe7 30%,#b86a83 66%,#6b263e 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 9px rgba(255,238,245,.12)!important}
+
+/* Visibility fix: make 3D specialty chips consistently visible and readable */
+#specialtyStage{height:330px!important;min-height:330px!important;overflow:hidden!important;background:radial-gradient(ellipse at center,rgba(228,238,247,.15),rgba(158,178,199,.04) 60%,transparent 78%)!important;border:1px solid rgba(220,234,247,.15)!important}
+#specialtySphere,#specialties{width:100%!important;height:100%!important;overflow:visible!important;visibility:visible!important;opacity:1!important}
+#specialties .specialty-chip{display:block!important;visibility:visible!important;opacity:var(--chip-opacity,1)!important;z-index:5!important;max-width:108px!important;white-space:normal!important;color:#fff!important;background:linear-gradient(145deg,rgba(238,246,252,.38),rgba(172,195,216,.23))!important;border:1px solid rgba(244,249,253,.52)!important;box-shadow:0 0 14px rgba(226,238,248,.15),inset 0 1px 0 rgba(255,255,255,.25)!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important;backdrop-filter:blur(14px)!important;min-height:30px!important;pointer-events:auto!important}
+@media(max-width:480px){#specialtyStage{height:300px!important;min-height:300px!important}#specialties .specialty-chip{max-width:116px!important}}
+
+/* Specialty picker: one prominent card with two right-side previews */
+#specialtyStage{height:260px!important;min-height:260px!important;perspective:none!important;overflow:hidden!important;touch-action:pan-y!important;cursor:grab!important}
+#specialtySphere,#specialties{transform:none!important;transform-style:flat!important}
+#specialties .specialty-chip{position:absolute!important;top:50%!important;left:50%!important;width:clamp(150px,52vw,230px)!important;min-height:88px!important;max-width:230px!important;padding:14px 18px!important;border-radius:18px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:1rem!important;line-height:1.45!important;white-space:normal!important;transition:transform .38s ease,filter .38s ease,opacity .38s ease!important;backface-visibility:visible!important}
+#specialties .sphere-center{border-color:rgba(245,250,255,.75)!important;background:linear-gradient(140deg,rgba(235,246,253,.52),rgba(164,195,220,.31))!important;box-shadow:0 0 24px rgba(210,235,250,.24),inset 0 1px 0 rgba(255,255,255,.32)!important}
+#specialties .sphere-next{width:clamp(132px,42vw,185px)!important;min-height:72px!important}
+#specialties .sphere-far{width:clamp(118px,35vw,160px)!important;min-height:64px!important}
+#specialties .sphere-hidden{pointer-events:none!important}
+@media(max-width:480px){#specialtyStage{height:245px!important;min-height:245px!important}#specialties .specialty-chip{width:158px!important;min-height:82px!important;font-size:.92rem!important}#specialties .sphere-next{width:130px!important}#specialties .sphere-far{width:116px!important}}
+
+/* ORVANA FINAL SPECIALTY CARD OVERRIDE v2 */
+#specialtyStage{height:260px!important;min-height:260px!important;overflow:hidden!important;position:relative!important;touch-action:none!important;isolation:isolate!important}
+#specialtySphere,#specialties{width:100%!important;height:100%!important;position:absolute!important;inset:0!important;transform:none!important;transform-style:flat!important}
+#specialties .specialty-chip{position:absolute!important;left:50%!important;top:50%!important;width:158px!important;max-width:158px!important;min-width:158px!important;height:88px!important;min-height:88px!important;max-height:88px!important;padding:10px!important;margin:0!important;box-sizing:border-box!important;border-radius:16px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:normal!important;font-size:1.12rem!important;line-height:1.25!important;background:linear-gradient(145deg,rgba(92,20,38,.92) 0%,rgba(48,12,24,.96) 52%,rgba(12,12,16,.98) 100%)!important;border:1px solid rgba(130,48,68,.42)!important;box-shadow:inset 0 1px 0 rgba(255,238,222,.10),0 0 15px rgba(66,12,25,.18)!important;color:#f2e5cf!important;backdrop-filter:blur(16px)!important;transition:transform .25s ease,filter .25s ease,opacity .25s ease!important;visibility:visible!important;pointer-events:auto!important;touch-action:none!important;user-select:none!important;cursor:pointer!important}
+@media(max-width:480px){#specialtyStage{height:245px!important;min-height:245px!important}#specialties .specialty-chip{width:140px!important;max-width:140px!important;min-width:140px!important;height:82px!important;min-height:82px!important;max-height:82px!important;font-size:.82rem!important}}
+</style><style id="booking-form-contrast">
+/* Keep booking fields readable and native visit options visible on dark glass. */
+#formSec input,#formSec select{
+  color:#f8fbff!important;
+  background:rgba(13,25,36,.96)!important;
+  border:1px solid rgba(190,220,240,.52)!important;
+  color-scheme:dark!important;
+}
+#formSec input::placeholder{
+  color:#edf5fb!important;
+  opacity:1!important;
+}
+#formSec select option{
+  color:#f8fbff!important;
+  background-color:#1a2937!important;
+}
+#formSec input:focus,#formSec select:focus{
+  outline:2px solid rgba(104,202,245,.5)!important;
+  outline-offset:1px;
+}
+</style><body><div class="orvana-smoke orvana-smoke-a" aria-hidden="true"></div><div class="orvana-smoke orvana-smoke-b" aria-hidden="true"></div><header class="brand-header"><h1 id="clinic"><span class="logo-letter l1">O</span><span class="logo-letter l2">r</span><span class="logo-letter l3">v</span><span class="logo-letter l4">a</span><span class="logo-letter l5">n</span><span class="logo-letter l6">a</span></h1><p class="brand-tagline" id="welcome"><span class="tag-burgundy">CLINIC</span><span class="tag-white"> · CARE THAT </span><span class="tag-feels">FEELS</span><span class="tag-white"> PERSONAL</span></p></header><main>
+<section id="doctorSec"><h3 class="step-heading specialty-heading"><span class="heading-glow" aria-hidden="true"></span>اختار التخصص</h3><div id="specialtyStage" aria-label="شبكة التخصصات الطبية ثلاثية الأبعاد"><div id="specialtySphere"><div id="specialties" class="options"></div></div></div></section>
+<section id="doctorsSec" class="hidden"><button class="cta stepback" id="backSpecialties" type="button">← رجوع للتخصصات</button><h3 class="step-heading doctor-heading">اختار الدكتور</h3><div id="docs" class="options"></div></section>
+<section id="daysSec" class="hidden"><h2>٢. اليوم</h2><button class="cta stepback" id="backDoctor" type="button">رجوع للأطباء</button><div id="doctorLocation" class="doctor-location hidden"><strong>موقع الدكتور</strong><p id="doctorAddress"></p><a id="doctorMapLink" target="_blank" rel="noopener">فتح الموقع على الخريطة</a></div><div id="days" class="options"></div></section>
+<section id="slotsSec" class="hidden"><h2>٣. الميعاد</h2><button class="cta stepback" id="backDay" type="button">رجوع للأيام</button><div id="slots" class="options"></div></section>
+<section id="formSec" class="hidden"><h2>٤. بيانات الحجز</h2><button class="cta stepback" id="backSlots" type="button">رجوع للمواعيد</button><input id="name" aria-label="الاسم بالكامل" autocomplete="name" placeholder="الاسم بالكامل"><input id="phone" type="tel" aria-label="رقم الموبايل" autocomplete="tel" inputmode="numeric" placeholder="رقم الموبايل 01xxxxxxxxx"><select id="type" aria-label="نوع الزيارة"><option value="checkup">كشف</option><option value="consultation">استشارة</option><option value="followup">إعادة</option></select><button class="cta" id="book">تأكيد الحجز</button><div id="msg"></div></section>
+</main><script>
+const slug=new URLSearchParams(location.search).get("c")||"demo-clinic", $=id=>document.getElementById(id);let clinic,doctors=[],sched=[],doc,day,slot,bookingDataReady=false;
+function goPage(page,replace=false){const u=new URL(location.href);u.searchParams.set("step",page);history[replace?"replaceState":"pushState"]({bookingStep:page},"",u);}
+function currentPage(){const step=new URLSearchParams(location.search).get("step");if(!step||step==="doctor"||(step==="doctors"&&!selectedSpecialty))return "specialty";return ["specialty","doctors","day","slot","details"].includes(step)?step:"specialty";}
+const clinicTimeZone=()=>clinic?.timezone||"Africa/Cairo";
+function clinicDateParts(date){const parts=new Intl.DateTimeFormat("en-GB",{timeZone:clinicTimeZone(),year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);const out={};for(const p of parts){if(p.type!=="literal")out[p.type]=Number(p.value)}return out}
+function dateKey(date){const p=clinicDateParts(date);return [p.year,String(p.month).padStart(2,"0"),String(p.day).padStart(2,"0")].join("-")}
+function dateAnchor(key){const [y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,12))}
+function addClinicDays(key,offset){const [y,m,d]=key.split("-").map(Number);const x=new Date(Date.UTC(y,m-1,d+offset,12));return dateKeyFromUtc(x)}
+function dateKeyFromUtc(date){return [date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-")}
+function clinicWeekday(key){const [y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,12)).getUTCDay()}
+function clinicLocalTimeToUtc(key,time){const [y,m,d]=key.split("-").map(Number),[hh,mm]=time.split(":").map(Number);const target=Date.UTC(y,m-1,d,hh,mm,0);let guess=target;for(let i=0;i<5;i++){const p=clinicDateParts(new Date(guess));const represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);const delta=target-represented;guess+=delta;if(delta===0)break;}return new Date(guess)}
+const daytxt=d=>d.toLocaleDateString("ar-EG",{timeZone:clinicTimeZone(),weekday:"long",day:"numeric",month:"long"}),timtxt=d=>d.toLocaleTimeString("ar-EG",{timeZone:clinicTimeZone(),hour:"numeric",minute:"2-digit"});
+const API_BASE="/api";async function api(path,opts){let r=await fetch(API_BASE+path,opts);let j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"error"),{status:r.status});return j}
+function msg(t,k){$("msg").className="msg "+k;$("msg").textContent=t}
+function button(box,label,sub,fn){let b=document.createElement("button");b.className="choice";b.textContent=label;if(sub){let s=document.createElement("small");s.textContent=sub;b.append(s);}b.onclick=()=>{box.querySelectorAll(".active").forEach(x=>x.classList.remove("active"));b.classList.add("active");fn()};box.append(b)}
+async function load(){const sb=$("specialties");sb.textContent="";try{const [clinicData,doctorData,scheduleData]=await Promise.all([api("/public/"+encodeURIComponent(slug)),api("/public/"+encodeURIComponent(slug)+"/doctors"),api("/public/"+encodeURIComponent(slug)+"/schedules")]);clinic=clinicData;sched=Array.isArray(scheduleData)?scheduleData:[];doctors=(Array.isArray(doctorData)?doctorData:[]).filter(d=>sched.some(s=>s.doctor_id===d.id));bookingDataReady=true;if(clinic.primary_color&&/^#[0-9a-f]{3,8}$/i.test(clinic.primary_color))document.documentElement.style.setProperty("--p",clinic.primary_color);$("welcome").textContent=clinic.welcome_message||"CLINIC · CARE THAT FEELS PERSONAL";const cats=[...new Set(doctors.map(d=>(d.specialty||"عام").trim()||"عام"))];if(cats.length){renderSpecialtySphere(cats,sb);}else{const empty=document.createElement("p");empty.className="doctor-empty";empty.textContent="لا يوجد أطباء متاحون للحجز حاليًا. برجاء مراجعة العيادة.";sb.append(empty);}}catch(error){$("clinic").textContent="ORVANA";$("welcome").textContent="تعذر الاتصال بخدمة الحجز. حاول تحديث الصفحة بعد قليل.";bookingDataReady=false;const empty=document.createElement("p");empty.className="doctor-empty";empty.textContent="تعذر تحميل بيانات الأطباء والمواعيد حاليًا.";sb.append(empty);}}
+
+const sphereStage=$("specialtyStage"),sphere=$("specialtySphere");
+let sphereRotX=-12,sphereRotY=0,dragPointer=null,dragMoved=false,dragStartX=0,dragStartY=0;
+let specialtyCarouselIndex=0;
+function renderSpecialtySphere(list,container){container.textContent="";specialtyCarouselIndex=0;const en={"طب عام":"General Medicine","طب الأسرة":"Family Medicine","باطنة":"Internal Medicine","باطنة عامة":"Internal Medicine","قلب وأوعية دموية":"Cardiology","أطفال وحديثي الولادة":"Pediatrics","نساء وتوليد":"Obstetrics & Gynecology","عظام":"Orthopedics","جلدية":"Dermatology","أنف وأذن وحنجرة":"ENT","أسنان":"Dentistry","طب أسنان":"Dentistry","جراحة عامة":"General Surgery","أعصاب":"Neurology","طب نفسي":"Psychiatry"};list.forEach((name,i)=>{const tile=document.createElement("button");tile.type="button";tile.className="choice specialty-chip";const english=document.createElement("span");english.className="specialty-en";english.textContent=en[name]||name;const arabic=document.createElement("span");arabic.className="specialty-ar";arabic.textContent=name;tile.append(english,arabic);tile.dataset.idx=String(i);tile.dataset.specialty=name;tile.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(suppressCarouselClick){suppressCarouselClick=false;return;}if(i!==specialtyCarouselIndex){specialtyCarouselIndex=i;updateSpecialtyCarousel();return;}chooseSpecialty(name);});container.append(tile);});updateSpecialtyCarousel();}
+function updateSpecialtyCarousel(){const tiles=$("specialties").querySelectorAll(".specialty-chip"),n=tiles.length;if(!n)return;const stageWidth=sphereStage.clientWidth||360;const step=Math.max(125,Math.min(158,stageWidth*.39));tiles.forEach((tile,i)=>{let d=(i-specialtyCarouselIndex+n)%n;if(d>n/2)d-=n;let transform="translate(-50%,-50%)";let opacity=0,blur=0,scale=1,z=0;if(d===0){opacity=1;scale=.84;z=10;}else if(d===1||d===-1){opacity=.78;scale=.70;blur=1.1;z=7;transform+=" translateX("+(d*step)+"px)";}else{transform+=" translateX("+(d*step*2.15)+"px)";}transform+=" scale("+scale+")";tile.style.setProperty("transform",transform,"important");tile.style.setProperty("opacity",String(opacity),"important");tile.style.setProperty("filter",blur?"blur("+blur+"px)":"none","important");tile.style.setProperty("z-index",String(z),"important");tile.style.setProperty("visibility",opacity?"visible":"hidden","important");tile.disabled=false;});}
+let carouselGesture=null,suppressCarouselClick=false;
+sphereStage.style.touchAction="none";
+sphereStage.addEventListener("pointerdown",e=>{if(e.button!==undefined&&e.button!==0)return;const card=e.target.closest(".specialty-chip");carouselGesture={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,dx:0,dy:0,card};suppressCarouselClick=false;sphereStage.classList.add("dragging");try{sphereStage.setPointerCapture(e.pointerId)}catch{};e.preventDefault();});
+sphereStage.addEventListener("pointermove",e=>{if(!carouselGesture||carouselGesture.pointerId!==e.pointerId)return;carouselGesture.dx=e.clientX-carouselGesture.startX;carouselGesture.dy=e.clientY-carouselGesture.startY;carouselGesture.lastX=e.clientX;if(Math.abs(carouselGesture.dx)>8||Math.abs(carouselGesture.dy)>8)suppressCarouselClick=true;e.preventDefault();});
+function finishCarouselGesture(e){if(!carouselGesture||carouselGesture.pointerId!==e.pointerId)return;const g=carouselGesture,n=$("specialties").querySelectorAll(".specialty-chip").length;carouselGesture=null;sphereStage.classList.remove("dragging");if(!n)return;if(Math.abs(g.dx)>35){specialtyCarouselIndex=(specialtyCarouselIndex+(g.dx<0?1:-1)+n)%n;updateSpecialtyCarousel();suppressCarouselClick=true;setTimeout(()=>suppressCarouselClick=false,450);}else if(g.card){const idx=Number(g.card.dataset.idx);if(idx!==specialtyCarouselIndex){specialtyCarouselIndex=idx;updateSpecialtyCarousel();suppressCarouselClick=true;setTimeout(()=>suppressCarouselClick=false,450);}else{const specialty=g.card.querySelector(".specialty-ar")?.textContent?.trim()||g.card.dataset.specialty||"";chooseSpecialty(specialty);suppressCarouselClick=true;setTimeout(()=>suppressCarouselClick=false,450);}}else{suppressCarouselClick=false;}}
+sphereStage.addEventListener("pointerup",finishCarouselGesture);sphereStage.addEventListener("pointercancel",finishCarouselGesture);let selectedSpecialty=null;function chooseSpecialty(s){const aliases={"باطنة عامة":["باطنة","باطنة عامة"],"طب أسنان":["أسنان","طب أسنان"]};const accepted=aliases[s]||[s];const matched=doctors.filter(d=>accepted.includes((d.specialty||"عام").trim()||"عام"));selectedSpecialty=s;const box=$("docs");box.textContent="";if(!bookingDataReady){const empty=document.createElement("p");empty.className="doctor-empty";empty.textContent="تعذر تحميل بيانات الأطباء حاليًا. حاول تحديث الصفحة.";box.append(empty);}else if(matched.length){matched.forEach(d=>button(box,d.name,(d.fee?d.fee+" ج.م":"")+(d.address?" · موقع متاح":""),()=>chooseDoc(d)));}else{const empty=document.createElement("p");empty.className="doctor-empty";empty.textContent="لا يوجد أطباء متاحون في هذا التخصص حاليًا";box.append(empty);}$("doctorSec").classList.add("hidden");$("doctorsSec").classList.remove("hidden");$("daysSec").classList.add("hidden");$("slotsSec").classList.add("hidden");$("formSec").classList.add("hidden");goPage("doctors")}function chooseDoc(d){doc=d;day=slot=null;const dl=$("doctorLocation");if(d.address){$("doctorAddress").textContent=d.address;$("doctorMapLink").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.address);dl.classList.remove("hidden")}else{dl.classList.add("hidden");$("doctorAddress").textContent="";$("doctorMapLink").removeAttribute("href")}goPage("day");$("doctorSec").classList.add("hidden");$("doctorsSec").classList.add("hidden");$("daysSec").classList.remove("hidden");$("slotsSec").classList.add("hidden");$("formSec").classList.add("hidden");const mine=sched.filter(s=>s.doctor_id===d.id),box=$("days");box.textContent="";const today=dateKey(new Date());for(let i=0;i<21;i++){const key=addClinicDays(today,i),x=dateAnchor(key);if(mine.some(s=>Number(s.weekday)===clinicWeekday(key)))button(box,daytxt(x),"",()=>chooseDay(x,mine))} $("daysSec").classList.remove("hidden")}
+async function chooseDay(d,mine){day=d;slot=null;goPage("slot");$("daysSec").classList.add("hidden");$("slotsSec").classList.remove("hidden");$("formSec").classList.add("hidden");let box=$("slots");box.textContent="جارٍ تحميل المواعيد";$("slotsSec").classList.remove("hidden");try{const key=dateKey(d),weekday=clinicWeekday(key),busy=await api("/public/"+encodeURIComponent(slug)+"/busy?doctorId="+doc.id+"&date="+key),taken=busy.map(a=>[new Date(a.starts_at),new Date(a.ends_at)]),duration=Number(doc.slot_minutes),step=duration*60000,free=[],now=Date.now();mine.filter(s=>Number(s.weekday)===weekday).forEach(s=>{const [sh,sm]=s.start_time.slice(0,5).split(":").map(Number),[eh,em]=s.end_time.slice(0,5).split(":").map(Number),start=sh*60+sm,end=eh*60+em;for(let minute=start;minute+duration<=end;minute+=duration){const local=String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0"),a=clinicLocalTimeToUtc(key,local),b=new Date(a.getTime()+step);if(a.getTime()>now&&!taken.some(([x,y])=>a<y&&b>x))free.push(a)}});box.textContent="";free.sort((a,b)=>a-b).forEach(a=>button(box,timtxt(a),"",()=>{slot=a;goPage("details");$("slotsSec").classList.add("hidden");$("formSec").classList.remove("hidden");$("msg").textContent=""}));if(!free.length)box.textContent="لا توجد مواعيد متاحة لهذا اليوم"}catch{box.textContent="تعذر تحميل الأوقات"}}
+$("book").onclick=async()=>{let n=$("name").value.trim(),p=$("phone").value.replace(/[\s-]/g,"");if(n.length<2)return msg("اكتب الاسم الكامل","err");if(!/^01\d{9}$/.test(p))return msg("رقم الهاتف يجب أن يكون 11 رقم","err");if(!slot)return msg("اختر ميعادا أولا","err");$("book").disabled=true;try{let b=await api("/public/"+encodeURIComponent(slug)+"/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clinicId:clinic.id,doctorId:doc.id,fullName:n,phone:p,startsAt:slot.toISOString(),visitType:$("type").value})});msg("تم الحجز! رقم الحجز: "+b.booking.id,"ok");$("book").classList.add("hidden")}catch(e){msg(e.status===409?"الميعاد اتاخد للتو، اختار غيره":"تعذر الحجز، حاول مرة أخرى","err");if(e.status===409)chooseDay(day,sched.filter(s=>s.doctor_id===doc.id))}finally{$("book").disabled=false}};
+function renderBookingStep(step){
+  const pages={specialty:"doctorSec",doctors:"doctorsSec",day:"daysSec",slot:"slotsSec",details:"formSec"};
+  const active=pages[step]||pages.specialty;
+  Object.values(pages).forEach(id=>$(id).classList.add("hidden"));
+  $(active).classList.remove("hidden");
+}
+$("backSpecialties").onclick=()=>{
+  selectedSpecialty=null;
+  $("doctorsSec").classList.add("hidden");
+  $("doctorSec").classList.remove("hidden");
+  goPage("specialty");
+};
+$("backDoctor").onclick=()=>{
+  $("daysSec").classList.add("hidden");
+  $("doctorsSec").classList.remove("hidden");
+  goPage("doctors");
+};
+$("backDay").onclick=()=>{goPage("day");$("slotsSec").classList.add("hidden");$("daysSec").classList.remove("hidden")};
+$("backSlots").onclick=()=>{goPage("slot");$("formSec").classList.add("hidden");$("slotsSec").classList.remove("hidden")};
+window.addEventListener("popstate",()=>renderBookingStep(currentPage()));
+load();
+renderBookingStep(currentPage());
+</script>
+<style id="orvana-booking-form-contrast-fix">
+/* Booking form contrast: name, mobile, and visit-type dropdown */
+#formSec input#name,#formSec input#phone{color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;background:rgba(20,29,39,.78)!important;border-color:rgba(230,240,250,.48)!important}
+#formSec input#name::placeholder,#formSec input#phone::placeholder{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;font-weight:600!important}
+#formSec select#type{color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(20,29,39,.9)!important;border-color:rgba(230,240,250,.5)!important}
+#formSec select#type option{color:#fff!important;background:#252e39!important}
+#formSec input#name:focus,#formSec input#phone:focus,#formSec select#type:focus{border-color:#8ee0ff!important;box-shadow:0 0 0 3px rgba(115,205,244,.22)!important}
+</style>
+</body>
+<style id="specialty-font-final-fix">
+/* Final override: defeat later legacy specialty-card font rules */
+#specialties .specialty-chip{font-size:1.28rem!important;line-height:1.3!important;font-weight:600!important}
+@media(max-width:480px){#specialties .specialty-chip{font-size:1.16rem!important;line-height:1.28!important;font-weight:600!important}}
+</style>
+
+<style id="orvana-bilingual-specialty-labels">
+#specialties .specialty-chip{display:flex!important;flex-direction:column!important;gap:5px!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+#specialties .specialty-chip .specialty-en{display:block!important;color:#fff!important;font-size:1.24rem!important;font-weight:700!important;line-height:1.15!important;letter-spacing:.015em!important}
+#specialties .specialty-chip .specialty-ar{display:block!important;color:#d4d7df!important;font-size:.92rem!important;font-weight:500!important;line-height:1.2!important}
+@media(max-width:480px){#specialties .specialty-chip .specialty-en{font-size:1.12rem!important}#specialties .specialty-chip .specialty-ar{font-size:.84rem!important}}
+</style>
+</body></html>
