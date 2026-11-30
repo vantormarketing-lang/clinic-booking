@@ -41,7 +41,7 @@ $("connect").onclick=async()=>{
     token=await window.clinicAuth.login(email,password);
     staff=await api("/staff/me");
     if(!staff?.staff?.role)throw new Error("تم التحقق من الحساب لكن لم يتم العثور على صلاحية موظف.");
-    $("staffname").textContent=staff.staff.userId;
+    $("staffname").textContent=staff.staff.name||staff.staff.email||staff.staff.userId;
     $("role").textContent=({owner:"مالك",receptionist:"استقبال",doctor:"دكتور"})[staff.staff.role]||staff.staff.role;
     $("login").classList.add("hidden");
     $("loginmsg").classList.add("hidden");
