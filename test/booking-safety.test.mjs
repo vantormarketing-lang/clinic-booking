@@ -7,6 +7,8 @@ test("booking idempotency key and audit event are required for public booking", 
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(routes, /idempotency_key_required/);
   assert.match(routes, /booking_idempotency/);
+  assert.match(routes, /requestHash/);
+  assert.match(routes, /idempotency_key_reused/);
   assert.match(routes, /idempotency_in_progress/);
   assert.match(routes, /booking\.created/);
   assert.match(routes, /createHash\("sha256"\)/);
