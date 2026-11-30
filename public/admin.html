@@ -64,37 +64,44 @@ function message(el,text,error=false){el.textContent=text;el.className="message"
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 const today=localDate(new Date());$("from").value=today;$("to").value=today;
 async function api(path,opts={}){const r=await fetch("/api"+path,{...opts,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(opts.headers||{})}});let j;try{j=await r.json()}catch{j={}}if(!r.ok)throw Error(j.error||"HTTP "+r.status);return j}
+async function enterDashboard(accessToken,preferredView="summary"){
+  token=accessToken;
+  staff=await api("/staff/me");
+  if(!staff?.staff?.role)throw new Error("تم التحقق من الحساب لكن لم يتم العثور على صلاحية موظف.");
+  $("staffname").textContent=staff.staff.name||staff.staff.email||staff.staff.userId;
+  $("role").textContent=({owner:"مالك",receptionist:"استقبال",doctor:"دكتور"})[staff.staff.role]||staff.staff.role;
+  $("login").classList.add("hidden");$("loginmsg").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");$("navtabs").classList.remove("hidden");$("logout").classList.remove("hidden");
+  $("welcome").textContent="متصل بحساب الموظف";
+  $("teamTab").classList.toggle("hidden",staff.staff.role!=="owner");
+  const allowed=["summary","appointments","doctors",...(staff.staff.role==="owner"?["team"]:[])];
+  const view=allowed.includes(preferredView)?preferredView:"summary";
+  showView(view,false);
+  await refresh();
+}
 $("connect").onclick=async()=>{
   const email=$("email").value.trim(),password=$("password").value;
   if(!email||!password)return message($("loginmsg"),"أدخل البريد وكلمة المرور",true);
-  $("connect").disabled=true;
-  message($("loginmsg"),"جاري التحقق من بيانات الدخول...");
+  $("connect").disabled=true;message($("loginmsg"),"جاري التحقق من بيانات الدخول...");
   try{
     if(!window.clinicAuth?.login)throw new Error("مكوّن تسجيل الدخول لم يتم تحميله. حدّث الصفحة وحاول مرة أخرى.");
-    token=await window.clinicAuth.login(email,password);
-    staff=await api("/staff/me");
-    if(!staff?.staff?.role)throw new Error("تم التحقق من الحساب لكن لم يتم العثور على صلاحية موظف.");
-    $("staffname").textContent=staff.staff.name||staff.staff.email||staff.staff.userId;
-    $("role").textContent=({owner:"مالك",receptionist:"استقبال",doctor:"دكتور"})[staff.staff.role]||staff.staff.role;
-    $("login").classList.add("hidden");
-    $("loginmsg").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-    $("navtabs").classList.remove("hidden");
-    $("logout").classList.remove("hidden");
-    showView("summary");
-    $("welcome").textContent="متصل بحساب الموظف";
-    $("teamTab").classList.toggle("hidden",staff.staff.role!=="owner");
-    await refresh();
+    const accessToken=await window.clinicAuth.login(email,password);
+    await enterDashboard(accessToken,"summary");
   }catch(e){
     try{await window.clinicAuth?.signOut?.()}catch{}
     token="";staff=null;
-    $("dashboard").classList.add("hidden");
-    $("navtabs").classList.add("hidden");
-    $("logout").classList.add("hidden");
-    $("login").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");$("navtabs").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");
     message($("loginmsg"),"فشل تسجيل الدخول: "+(e?.message||"حدث خطأ غير متوقع"),true);
   }finally{$("connect").disabled=false}
-}
+};
+void (async()=>{
+  try{
+    if(!window.clinicAuth?.getToken)return;
+    const existingToken=await window.clinicAuth.getToken();
+    const requestedView=new URLSearchParams(location.search).get("adminPage")||"summary";
+    await enterDashboard(existingToken,requestedView);
+  }catch{}
+})();
 async function refresh(){
   const fromValue=$("from").value,toValue=$("to").value;
   if(!fromValue||!toValue)return message($("appmsg"),"اختر تاريخ البداية والنهاية",true);
