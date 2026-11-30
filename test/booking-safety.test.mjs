@@ -51,12 +51,11 @@ test("booking flow matches the public specialty cards to doctor specialty aliase
   assert.match(html, /const accepted=aliases\[s\]\|\|\[s\]/);
 });
 
-test("specialty cards are generated only from active doctors returned by the API", async () => {
+test("the full original specialty catalogue remains available even when some categories have no doctors", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /new Set\(doctors\.map\(d=>specialtyName\(d\.specialty\)\)\)/);
-  assert.doesNotMatch(html, /const cats=\["طب عام","طب الأسرة","باطنة عامة"/);
-  assert.match(html, /"باطنة":"باطنة عامة"/);
-  assert.match(html, /"أسنان":"طب أسنان"/);
+  assert.match(html, /const cats=\["طب عام","طب الأسرة","باطنة عامة","قلب وأوعية دموية","أطفال وحديثي الولادة","نساء وتوليد","عظام","جلدية","أنف وأذن وحنجرة","طب عيون","طب أسنان","جراحة عامة","أعصاب","طب نفسي"\]/);
+  assert.match(html, /"باطنة عامة":\["باطنة","باطنة عامة"\]/);
+  assert.match(html, /"طب أسنان":\["أسنان","طب أسنان"\]/);
 });
 test("specialty card pointer selection uses Arabic specialty label, not combined English and Arabic text", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
@@ -64,20 +63,21 @@ test("specialty card pointer selection uses Arabic specialty label, not combined
   assert.doesNotMatch(html, /chooseSpecialty\(g\.card\.textContent\)/);
 });
 
-test("two specialty cards remain visible on both left and right sides", async () => {
+test("specialty carousel shows center, left and right cards while navigating the full list", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /if\(n===2\)/);
-  assert.match(html, /const separation=Math\.max\(132,Math\.min\(164,stageWidth\*\.45\)\)/);
-  assert.match(html, /const offset=\(i===specialtyCarouselIndex\?-1:1\)\*separation\/2/);
-  assert.match(html, /opacity=1;scale=\.84/);
+  assert.match(html, /if\(d===0\)\{opacity=1;scale=\.84;z=10;\}else if\(d===1\|\|d===-1\)/);
+  assert.doesNotMatch(html, /if\(n===2\)/);
+  assert.match(html, /specialtyCarouselIndex=\(specialtyCarouselIndex\+\(g\.dx<0\?1:-1\)\+n\)%n/);
+  assert.match(html, /renderSpecialtySphere\(cats,sb\)/);
 });
 
-test("doctor chooser opens as a separate full-page section, not nested under specialties", async () => {
+test("specialty carousel section and doctors chooser are separate, correctly nested full-page sections", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /<section id="doctorSec">[\s\S]*?<\/section>\s*<section id="doctorsSec" class="hidden">/);
+  assert.match(html, /<div id="specialtyStage"[^>]*><div id="specialtySphere"><div id="specialties" class="options"><\/div><\/div><\/div><\/section>\s*<section id="doctorsSec" class="hidden">/);
   assert.doesNotMatch(html, /id="doctorChooser"/);
   assert.match(html, /\$\("doctorSec"\)\.classList\.add\("hidden"\);\$\("doctorsSec"\)\.classList\.remove\("hidden"\)/);
   assert.match(html, /goPage\("doctors"\)/);
+  assert.match(html, /لا يوجد أطباء متاحون في هذا التخصص حاليًا/);
 });
 test("specialty back button and browser history restore the correct full-page view", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
