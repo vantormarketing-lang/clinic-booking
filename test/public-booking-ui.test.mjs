@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFile } from "node:fs/promises";
+import { buildUpstreamUrl } from "../functions/api/[[path]].js";
 
 test("public booking page uses the Cloudflare API proxy to Railway, not the legacy Supabase client", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
@@ -55,4 +56,16 @@ test("Cloudflare API proxy forwards the public booking API paths to Railway", as
   assert.ok(proxy.includes('url.pathname.replace(/^\\/api/, "")'));
   assert.match(proxy, /request\.arrayBuffer\(\)/);
   assert.match(proxy, /authorization/);
+});
+
+test("Cloudflare proxy maps health endpoints to Railway root while preserving API and query paths", () => {
+  const origin = "https://orvana-clinic.pages.dev";
+  const upstream = "https://clinic-booking-api-production-128b50ae.up.railway.app";
+  assert.equal(buildUpstreamUrl(origin + "/api/health"), upstream + "/health");
+  assert.equal(buildUpstreamUrl(origin + "/api/health/db"), upstream + "/health/db");
+  assert.equal(
+    buildUpstreamUrl(origin + "/api/public/demo-clinic/busy?date=2026-12-01&doctorId=abc"),
+    upstream + "/api/public/demo-clinic/busy?date=2026-12-01&doctorId=abc"
+  );
+  assert.equal(buildUpstreamUrl(origin + "/api/config"), upstream + "/api/config");
 });
