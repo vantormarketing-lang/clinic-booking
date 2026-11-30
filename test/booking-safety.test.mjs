@@ -100,3 +100,9 @@ test("clinic, doctors and schedules load together without blocking specialty ren
   assert.match(html, /Promise\.all\(\[api\("\/public\/"\+encodeURIComponent\(slug\)\),api\("\/public\/"\+encodeURIComponent\(slug\)\+"\/doctors"\),api\("\/public\/"\+encodeURIComponent\(slug\)\+"\/schedules"\)\]\)/);
   assert.match(html, /bookingDataReady=true/);
 });
+
+test("legacy doctor step and stale doctor-step reloads return to the specialty carousel", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /if\(!step\|\|step==="doctor"\|\|\(step==="doctors"&&!selectedSpecialty\)\)return "specialty"/);
+  assert.match(html, /\["specialty","doctors","day","slot","details"\]\.includes\(step\)/);
+});
