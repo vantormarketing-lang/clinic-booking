@@ -63,3 +63,11 @@ test("specialty card pointer selection uses Arabic specialty label, not combined
   assert.match(html, /g\.card\.querySelector\("\.specialty-ar"\)/);
   assert.doesNotMatch(html, /chooseSpecialty\(g\.card\.textContent\)/);
 });
+
+test("two specialty cards remain visible on both left and right sides", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /if\(n===2\)/);
+  assert.match(html, /const separation=Math\.max\(132,Math\.min\(164,stageWidth\*\.45\)\)/);
+  assert.match(html, /const offset=\(i===specialtyCarouselIndex\?-1:1\)\*separation\/2/);
+  assert.match(html, /opacity=1;scale=\.84/);
+});
