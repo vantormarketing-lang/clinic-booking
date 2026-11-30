@@ -27,11 +27,14 @@ test("doctor link migration enforces clinic-scoped staff and doctor foreign keys
   assert.match(migration, /FOREIGN KEY \(doctor_id, clinic_id\)/);
   assert.match(migration, /UNIQUE \(doctor_id, clinic_id\)/);
 });
-test("admin dashboard gives doctors only allowed status choices and owner can link accounts", async () => {
+test("admin doctor details page supports owner-only account linking while keeping doctor status choices restricted", async () => {
   const html = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
+  const detail = await readFile(new URL("../public/admin-doctor.html", import.meta.url), "utf8");
   assert.match(html, /staff\.staff\.role==="doctor"\?\["arrived","in_progress","done"\]/);
-  assert.match(html, /linked_user_id/);
-  assert.match(html, /معرّف مستخدم Neon Auth/);
+  assert.match(detail, /linkedUser/);
+  assert.match(detail, /saveLink/);
+  assert.match(detail, /\/link/);
+  assert.match(detail, /role==="owner"/);
 });
 test("doctor account link identifiers are only returned to owners", async () => {
   const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
