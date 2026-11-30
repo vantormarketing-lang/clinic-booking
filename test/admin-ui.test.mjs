@@ -35,3 +35,9 @@ test("owner team UI explains that staff accounts must exist in Neon Auth before 
   assert.match(html, /auth_user_not_found/);
   assert.match(html, /الحساب غير موجود بعد/);
 });
+
+test("login signup link is presented as staff account creation after first owner activation", async () => {
+  const html = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
+  assert.match(html, /إنشاء حساب موظف جديد/);
+  assert.doesNotMatch(html, /تهيئة أول مالك/);
+});
