@@ -2,6 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+test("booking idempotency key and audit event are required for public booking", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(routes, /idempotency_key_required/);
+  assert.match(routes, /booking_idempotency/);
+  assert.match(routes, /requestHash/);
+  assert.match(routes, /idempotency_key_reused/);
+  assert.match(routes, /idempotency_in_progress/);
+  assert.match(routes, /booking\.created/);
+  assert.match(routes, /createHash\("sha256"\)/);
+  assert.match(html, /Idempotency-Key/);
+  assert.match(html, /bookingIdempotencyKey/);
+});
+
 test("public booking validates future time, clinic/doctor, schedule and time off", async () => {
   const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
   assert.match(routes, /clinic_mismatch/);
@@ -109,4 +123,12 @@ test("legacy doctor step and stale doctor-step reloads return to the specialty c
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(html, /if\(!step\|\|step==="doctor"\|\|\(step==="doctors"&&!selectedSpecialty\)\)return "specialty"/);
   assert.match(html, /\["specialty","doctors","day","slot","details"\]\.includes\(step\)/);
+});
+
+test("appointment status changes create staff audit events and owner-only audit endpoint is bounded", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /appointment\.status_changed/);
+  assert.match(routes, /api\.get\("\/staff\/audit",requireStaff,requireRole\("owner"\)/);
+  assert.match(routes, /\.max\(100\)\.default\(50\)/);
+  assert.match(routes, /void recordStaffAudit/);
 });
