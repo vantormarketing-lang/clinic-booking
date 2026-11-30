@@ -12,7 +12,7 @@ app.disable("x-powered-by");
 app.set("trust proxy",1);
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'","'unsafe-inline'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:"],connectSrc:["'self'",...(authOrigin?[authOrigin]:[])],objectSrc:["'none'"],frameAncestors:["'none'"],baseUri:["'self'"]}}}));
 const origins=(process.env.CORS_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean);
-app.use(cors({origin(o,cb){if(!o||origins.includes(o))return cb(null,true);cb(new Error("origin denied"));},methods:["GET","POST","PATCH","PUT"],allowedHeaders:["Content-Type","Authorization"]}));
+app.use(cors({origin(o,cb){if(!o||origins.includes(o))return cb(null,true);cb(new Error("origin denied"));},methods:["GET","POST","PATCH","PUT"],allowedHeaders:["Content-Type","Authorization","Idempotency-Key"]}));
 app.use(express.json({limit:"30kb"}));
 app.use("/api/public",rateLimit({windowMs:60000,max:60,standardHeaders:true,legacyHeaders:false}));
 app.get("/api/config",(_q,r)=>{const authUrl=process.env.NEON_AUTH_BASE_URL;if(!authUrl)return r.status(503).json({error:"auth_unconfigured"});r.set("Cache-Control","no-store").json({neonAuthBaseUrl:authUrl});});
