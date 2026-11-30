@@ -24,6 +24,12 @@ window.clinicAuth = {
     if (!token) throw new Error("لم يتم استلام رمز جلسة");
     return token;
   },
+  async getToken() {
+    const auth = await init;
+    const token = await auth.getJWTToken();
+    if (!token) throw new Error("لا توجد جلسة دخول نشطة. سجّل الدخول من صفحة الإدارة أولًا.");
+    return token;
+  },
   async signOut() {
     const auth = await init;
     await auth.adapter.signOut();
