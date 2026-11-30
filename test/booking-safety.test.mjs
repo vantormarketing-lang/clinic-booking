@@ -2,6 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+test("booking idempotency key and audit event are required for public booking", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(routes, /idempotency_key_required/);
+  assert.match(routes, /booking_idempotency/);
+  assert.match(routes, /idempotency_in_progress/);
+  assert.match(routes, /booking\.created/);
+  assert.match(routes, /createHash\("sha256"\)/);
+  assert.match(html, /Idempotency-Key/);
+  assert.match(html, /bookingIdempotencyKey/);
+});
+
 test("public booking validates future time, clinic/doctor, schedule and time off", async () => {
   const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
   assert.match(routes, /clinic_mismatch/);
