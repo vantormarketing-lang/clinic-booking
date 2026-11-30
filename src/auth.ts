@@ -2,15 +2,13 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { Request, Response, NextFunction } from "express";
 import { pool } from "./db.js";
 
-const url = process.env.NEON_AUTH_JWKS_URL;
-const issuer = process.env.NEON_AUTH_ISSUER;
-const audience = process.env.NEON_AUTH_AUDIENCE;
-
-if (!url || !issuer || !audience) {
-  throw new Error("Neon Auth JWKS URL, issuer, and audience must be configured");
+const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
+const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
+if (!jwksUrl || !authBaseUrl) {
+  throw new Error("Neon Auth base URL and JWKS URL must be configured");
 }
-
-const jwks = createRemoteJWKSet(new URL(url));
+const authOrigin = new URL(authBaseUrl).origin;
+const jwks = createRemoteJWKSet(new URL(jwksUrl));
 
 export type StaffUser = {
   userId: string;
@@ -34,7 +32,11 @@ export async function requireIdentity(req: Request, res: Response, next: NextFun
       return res.status(401).json({ error: "authentication_required" });
     }
 
-    const { payload } = await jwtVerify(header.slice(7), jwks, { issuer, audience });
+    const { payload } = await jwtVerify(header.slice(7), jwks, {
+      algorithms: ["EdDSA"],
+      issuer: authOrigin,
+      audience: authOrigin,
+    });
     const userId = typeof payload.sub === "string" ? payload.sub : "";
     if (!userId) {
       return res.status(401).json({ error: "invalid_token" });
