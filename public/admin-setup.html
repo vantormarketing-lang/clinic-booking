@@ -16,14 +16,33 @@
 <div id="message" class="message hidden"></div>
 <p><a href="/admin.html">العودة إلى تسجيل الدخول</a></p>
 </main><script src="/admin-auth.bundle.js"></script><script>
-let ownerBootstrapAvailable=false;
+let ownerBootstrapAvailable=false,ownerBootstrapConfigured=false,bootstrapStatusReady=false;
 const $=id=>document.getElementById(id);
-fetch("/api/public/demo-clinic/bootstrap-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(result=>{
+$("submit").disabled=true;
+fetch("/api/public/demo-clinic/bootstrap-status",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("تعذر التحقق من حالة تهيئة حساب المالك");return r.json()}).then(result=>{
+ bootstrapStatusReady=true;
  ownerBootstrapAvailable=!!result?.available;
- if(ownerBootstrapAvailable) $("bootstrapWrap").classList.remove("hidden");
-}).catch(()=>{});
+ ownerBootstrapConfigured=!!result?.bootstrapConfigured;
+ if(ownerBootstrapAvailable){
+  $("bootstrapWrap").classList.remove("hidden");
+  if(!ownerBootstrapConfigured){
+   $("message").textContent="إنشاء أول حساب مالك غير متاح بعد: إعداد رمز تهيئة المالك على خادم الإنتاج مطلوب أولًا. لم يتم إنشاء أي حساب.";
+   $("message").classList.remove("hidden");
+   $("message").classList.add("error");
+   return;
+  }
+ }
+ $("submit").disabled=false;
+}).catch(error=>{
+ $("message").textContent=error.message||"تعذر التحقق من حالة إعداد الحساب. حدّث الصفحة وحاول مرة أخرى.";
+ $("message").classList.remove("hidden");
+ $("message").classList.add("error");
+});
 $("signup").addEventListener("submit",async event=>{
- event.preventDefault();$("submit").disabled=true;
+ event.preventDefault();
+ if(!bootstrapStatusReady) { $("message").textContent="انتظر اكتمال فحص إعداد حساب الإدارة ثم حاول مرة أخرى."; $("message").classList.remove("hidden"); $("message").classList.add("error"); return; }
+ if(ownerBootstrapAvailable&&!ownerBootstrapConfigured) { $("message").textContent="لا يمكن إنشاء أول حساب مالك قبل إعداد رمز التهيئة على خادم الإنتاج."; $("message").classList.remove("hidden"); $("message").classList.add("error"); return; }
+ $("submit").disabled=true;
  try{
   const email=$("email").value.trim(),password=$("password").value,name=$("name").value.trim();
   const token=await window.clinicAuth.signUp(email,password,name);
