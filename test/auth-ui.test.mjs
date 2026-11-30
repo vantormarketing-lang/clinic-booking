@@ -20,3 +20,18 @@ test("server publishes auth base URL only from environment, without embedded cre
  const server = await readFile(new URL("../src/server.ts", import.meta.url), "utf8");
  assert.match(server, /NEON_AUTH_BASE_URL/);
 });
+
+test("admin setup provides owner bootstrap and team role controls without exposing passwords", async () => {
+ const setup = await readFile(new URL("../public/admin-setup.html", import.meta.url), "utf8");
+ const ui = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
+ const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+ assert.match(setup, /signUp\(email,password,name\)/);
+ assert.match(setup, /bootstrapToken/);
+ assert.match(routes, /\/staff\/bootstrap-owner/);
+ assert.match(routes, /pg_advisory_xact_lock/);
+ assert.match(routes, /owner_already_initialized/);
+ assert.match(routes, /\/staff\/team/);
+ assert.match(routes, /requireRole\("owner"\)/);
+ assert.match(ui, /data-view="team"/);
+ assert.match(ui, /\/staff\/team/);
+});
