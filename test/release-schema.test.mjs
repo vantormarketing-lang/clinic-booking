@@ -7,7 +7,7 @@ test("API verifies the production database schema before listening without DDL p
   assert.match(server, /async function verifySchema\(\)/);
   assert.match(server, /to_regclass\('public\.doctor_staff_links'\)/);
   assert.match(server, /doctor_address/);
-  assert.match(server, /doctor_clinic_unique/);
+  assert.match(server, /doctor_clinic_unique/);\n  assert.match(server, /booking_idempotency/);\n  assert.match(server, /audit_events/);
   assert.ok(server.indexOf("await verifySchema()") < server.indexOf("app.listen"));
   assert.doesNotMatch(server, /ALTER TABLE|CREATE TABLE|CREATE INDEX|runMigrations/);
 });
