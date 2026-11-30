@@ -7,7 +7,7 @@ test("public booking page uses the Railway API and not the legacy Supabase clien
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const rootHtml = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.equal(rootHtml, html, "root and public booking entrypoints must remain identical");
-  assert.match(html, /const API_BASE="\\/api"/);
+  assert.ok(html.includes('const API_BASE="/api";'));
   assert.match(html, /api\("\/public\//);
   assert.match(html, /\/busy\?/);
   assert.match(html, /\/bookings/);
@@ -52,7 +52,7 @@ test("booking dates and start times use the clinic timezone rather than the visi
 test("Cloudflare API proxy forwards the public booking API paths to Railway", async () => {
   const proxy = await readFile(new URL("../functions/api/[[path]].js", import.meta.url), "utf8");
   assert.match(proxy, /clinic-booking-api-production-128b50ae\.up\.railway\.app/);
-  assert.match(proxy, /url\.pathname\.replace\(\^?\/?/);
+  assert.ok(proxy.includes('url.pathname.replace(/^\\/api/, "")'));
   assert.match(proxy, /request\.arrayBuffer\(\)/);
   assert.match(proxy, /authorization/);
 });
