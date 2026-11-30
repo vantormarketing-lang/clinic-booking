@@ -34,7 +34,7 @@ test("admin doctor details page supports owner-only account linking while keepin
   assert.match(detail, /linkedUser/);
   assert.match(detail, /saveLink/);
   assert.match(detail, /\/link/);
-  assert.match(detail, /role==="owner"/);
+  assert.match(detail, /role!=="owner"/);
 });
 test("doctor account link identifiers are only returned to owners", async () => {
   const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
