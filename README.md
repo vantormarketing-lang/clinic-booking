@@ -8,7 +8,7 @@ Release review date: 30 November 2026.
 
 - Public website: https://orvana-clinic.pages.dev/
 - Admin dashboard: https://orvana-clinic.pages.dev/admin.html
-- First owner setup: https://orvana-clinic.pages.dev/admin-setup.html
+- Staff account signup: https://orvana-clinic.pages.dev/admin-setup.html
 - API service: https://clinic-booking-api-production-128b50ae.up.railway.app
 - Source branch: `main-site-upgrade`
 - Backup Pages project: https://clinic-booking-azx.pages.dev/
@@ -20,6 +20,7 @@ The `pages.dev` host is a deployment address. A clinic-owned custom domain has n
 ### Public booking site
 - Specialty cards are generated from active doctors configured in Neon; patients select a specialty, doctor, working date, and available time.
 - The public booking page reads clinic, doctor, schedule, and busy-slot data from the same Railway API and Neon production database used by administration.
+- Available days and appointment times are calculated using the clinic's configured timezone, not the visitor's computer timezone.
 - Booking validation for clinic, active doctor, Egyptian mobile format, future dates, visit type, and scheduled working hours.
 - Transactional booking writes and a database exclusion constraint that rejects overlapping appointments.
 - High-contrast name/mobile inputs and dark, readable visit-type dropdown options.
@@ -97,7 +98,7 @@ The technical schema and booking constraints are in place. Before real patient r
 - Choose a WhatsApp/SMS/email notification provider and configure its credentials before promising automatic appointment reminders.
 - Test the owner, receptionist, and doctor workflows with synthetic accounts before staff begin using real patient records.
 
-Do not add real patient information until the first owner is created, the clinic contacts and doctor locations are confirmed, and the clinic approves its privacy and retention terms.
+Do not add real patient information until the clinic contacts and doctor locations are confirmed, the clinic approves its privacy and retention terms, and staff workflows have been tested with synthetic accounts.
 
 ## Local development and tests
 
