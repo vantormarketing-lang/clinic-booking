@@ -8,7 +8,19 @@
 <nav id="navtabs" class="navtabs hidden" aria-label="التنقل داخل الإدارة"><button type="button" data-view="summary" class="active">الرئيسية</button><button type="button" data-view="appointments">المواعيد</button><button type="button" data-view="doctors">الأطباء</button><button type="button" data-view="team" id="teamTab" class="hidden">الفريق</button></nav>
 <section id="dashboard" class="hidden"><div id="viewSummary" class="panel view"><h2>ملخص الإدارة</h2><div class="cards"><div class="stat"><strong id="staffname">—</strong><small>المستخدم</small></div><div class="stat"><strong id="role">—</strong><small>الصلاحية</small></div><div class="stat"><strong id="count">—</strong><small>المواعيد خلال الفترة</small></div></div></div>
 <section id="viewAppointments" class="panel view hidden"><h2>بحث المواعيد</h2><div class="grid"><div class="field"><label>من</label><input type="date" id="from"></div><div class="field"><label>إلى</label><input type="date" id="to"></div></div><div class="actions"><button id="refresh">تحديث</button></div><div id="appmsg" class="message hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>المريض</th><th>الهاتف</th><th>الدكتور</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>تغيير الحالة</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section id="viewDoctors" class="panel view hidden"><h2>الدكاترة</h2><p class="muted">تفعيل أو إيقاف ظهور الطبيب للحجز (المالك فقط).</p><div id="doctors" class="grid"></div></section></section>
+<section id="viewDoctors" class="panel view hidden"><h2>الدكاترة</h2><p class="muted">تفعيل أو إيقاف ظهور الطبيب للحجز (المالك فقط).</p><div id="doctors" class="grid"></div></section>
+<section id="viewTeam" class="panel view hidden">
+  <h2>إدارة الفريق والصلاحيات</h2>
+  <p>الموظف ينشئ حسابه أولًا من صفحة إنشاء الحساب، وبعدها يضيفه المالك هنا عن طريق البريد الإلكتروني.</p>
+  <div class="grid">
+    <div class="field"><label for="teamEmail">بريد الموظف</label><input id="teamEmail" type="email" placeholder="staff@example.com"></div>
+    <div class="field"><label for="teamRole">الدور</label><select id="teamRole"><option value="receptionist">استقبال</option><option value="doctor">دكتور</option></select></div>
+    <div class="field" id="teamDoctorWrap"><label for="teamDoctor">ربط بالدكتور</label><select id="teamDoctor"><option value="">اختر الدكتور</option></select></div>
+  </div>
+  <div class="actions"><button id="addTeamMember">إضافة الموظف</button><button class="subtle" id="refreshTeam">تحديث الفريق</button></div>
+  <div id="teammsg" class="message hidden"></div>
+  <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدكتور المرتبط</th></tr></thead><tbody id="teamRows"></tbody></table></div>
+</section></section>
 <p class="foot">لوحة تجريبية — لا تستخدم بيانات مرضى حقيقية في بيئة الاختبار.</p></main>
 <script src="/admin-auth.bundle.js"></script><script>
 const $=id=>document.getElementById(id);let token="",staff=null;
