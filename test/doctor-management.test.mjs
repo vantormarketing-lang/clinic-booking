@@ -93,4 +93,6 @@ test("doctor creation, schedule changes, profile changes and team additions are 
   assert.match(routes, /doctor\.schedule_updated/);
   assert.match(routes, /doctor\.profile_updated/);
   assert.match(routes, /team\.member_added/);
+  assert.match(routes, /doctor\.link_updated/);
+  assert.match(routes, /doctor\.address_updated/);
 });
