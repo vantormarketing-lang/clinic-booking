@@ -28,3 +28,10 @@ test("appointment status UI preserves current status without granting doctors fo
   assert.match(html, /staff\.staff\.role==="doctor"\?\["arrived","in_progress","done"\]/);
   assert.match(html, /\["booked","confirmed","arrived","in_progress","done","cancelled","no_show"\]/);
 });
+
+test("owner team UI explains that staff accounts must exist in Neon Auth before role assignment", async () => {
+  const html = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
+  assert.match(html, /admin-setup\.html/);
+  assert.match(html, /auth_user_not_found/);
+  assert.match(html, /الحساب غير موجود بعد/);
+});
