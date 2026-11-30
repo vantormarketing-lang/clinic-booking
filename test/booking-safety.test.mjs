@@ -51,11 +51,13 @@ test("booking flow matches the public specialty cards to doctor specialty aliase
   assert.match(html, /const accepted=aliases\[s\]\|\|\[s\]/);
 });
 
-test("the full original specialty catalogue remains available even when some categories have no doctors", async () => {
+test("specialty catalogue is built only from active doctors returned by the clinic API", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /const cats=\["طب عام","طب الأسرة","باطنة عامة","قلب وأوعية دموية","أطفال وحديثي الولادة","نساء وتوليد","عظام","جلدية","أنف وأذن وحنجرة","طب عيون","طب أسنان","جراحة عامة","أعصاب","طب نفسي"\]/);
-  assert.match(html, /"باطنة عامة":\["باطنة","باطنة عامة"\]/);
-  assert.match(html, /"طب أسنان":\["أسنان","طب أسنان"\]/);
+  assert.match(html, /const cats=\[\.\.\.new Set\(doctors\.map\(d=>\(d\.specialty\|\|"عام"\)\.trim\(\)\|\|"عام"\)\)\)\]/);
+  assert.match(html, /if\(cats\.length\)\{renderSpecialtySphere\(cats,sb\)\}/);
+  assert.match(html, /لا يوجد أطباء متاحون للحجز حاليًا/);
+  assert.match(html, /"باطنة":"Internal Medicine"/);
+  assert.match(html, /"أسنان":"Dentistry"/);
 });
 test("specialty card pointer selection uses Arabic specialty label, not combined English and Arabic text", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
@@ -87,13 +89,14 @@ test("specialty back button and browser history restore the correct full-page vi
   assert.match(html, /doctors:"doctorsSec"/);
 });
 
-test("specialty cards render before API requests and remain visible if the backend is unavailable", async () => {
+test("specialty cards render after clinic API data loads and show a clear fallback on API failure", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const load = html.slice(html.indexOf("async function load()"), html.indexOf("const sphereStage"));
-  assert.ok(load.indexOf("renderSpecialtySphere(cats,sb)") < load.indexOf("Promise.all("));
-  assert.match(html, /visibility:visible!important;pointer-events:auto/);
-  assert.match(html, /bookingDataReady=false/);
-  assert.match(html, /تعذر تحميل بيانات الأطباء حاليًا/);
+  assert.ok(load.indexOf("Promise.all(") < load.indexOf("renderSpecialtySphere(cats,sb)"));
+  assert.match(load, /bookingDataReady=true/);
+  assert.match(load, /bookingDataReady=false/);
+  assert.match(load, /تعذر تحميل بيانات الأطباء والمواعيد حاليًا/);
+  assert.match(load, /لا يوجد أطباء متاحون للحجز حاليًا/);
 });
 test("clinic, doctors and schedules load together without blocking specialty rendering", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
