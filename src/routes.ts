@@ -21,7 +21,7 @@ api.get("/public/:slug/bootstrap-status", async (req, res) => {
   const clinic = await pool.query("SELECT id FROM clinics WHERE slug=$1", [req.params.slug]);
   if (!clinic.rows[0]) return res.status(404).json({ error: "clinic_not_found" });
   const count = await pool.query("SELECT count(*)::int AS count FROM public.staff WHERE clinic_id=$1", [clinic.rows[0].id]);
-  res.set("Cache-Control", "no-store").json({ available: Number(count.rows[0].count) === 0 });
+  res.set("Cache-Control", "no-store").json({ available: Number(count.rows[0].count) === 0, bootstrapConfigured: Boolean(process.env.OWNER_BOOTSTRAP_TOKEN) });
 });
 
 // First owner can be assigned once only, after email/password sign-up and JWT verification.
