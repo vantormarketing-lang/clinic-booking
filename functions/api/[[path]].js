@@ -14,7 +14,7 @@ export async function onRequest(context) {
   const upstreamUrl = buildUpstreamUrl(request.url);
 
   const headers = new Headers();
-  for (const name of ["authorization", "content-type", "accept"]) {
+  for (const name of ["authorization", "content-type", "accept", "idempotency-key"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
