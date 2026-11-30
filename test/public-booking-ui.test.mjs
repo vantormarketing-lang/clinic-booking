@@ -12,7 +12,8 @@ test("public booking page uses the Cloudflare API proxy to Railway, not the lega
   assert.match(html, /api\("\/public\//);
   assert.match(html, /\/busy\?/);
   assert.match(html, /\/bookings/);
-  assert.match(html, /new Set\(doctors\.map/);
+  assert.ok(html.includes('const cats=["طب عام","طب الأسرة","باطنة","قلب وأوعية دموية","أطفال وحديثي الولادة","نساء وتوليد","عظام","جلدية","أنف وأذن وحنجرة","أسنان","جراحة عامة","أعصاب","طب نفسي"];'), "the complete specialty catalog must render regardless of doctor availability");
+  assert.match(html, /doctors=\(Array\.isArray\(doctorData\)\?doctorData: \[\]\)\.filter\(d=>sched\.some\(s=>s\.doctor_id===d\.id\)\)/, "booking doctors remain filtered to doctors with schedules");
   assert.doesNotMatch(html, /supabase-js|SUPABASE_URL|busy_slots|book_appointment/);
 });
 
