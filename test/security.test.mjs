@@ -16,4 +16,5 @@ test("server limits JSON size, rate-limits public API, and restricts CORS", asyn
  assert.match(server, /express\.json\(\{limit:"30kb"\}\)/);
  assert.match(server, /windowMs:60000,max:60/);
  assert.match(server, /origins\.includes\(o\)/);
+ assert.match(server, /Idempotency-Key/);
 });

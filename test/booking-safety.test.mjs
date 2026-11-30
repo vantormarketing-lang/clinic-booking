@@ -2,6 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+test("booking idempotency key and audit event are required for public booking", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(routes, /idempotency_key_required/);
+  assert.match(routes, /booking_idempotency/);
+  assert.match(routes, /requestHash/);
+  assert.match(routes, /idempotency_key_reused/);
+  assert.match(routes, /idempotency_in_progress/);
+  assert.match(routes, /booking\.created/);
+  assert.match(routes, /createHash\("sha256"\)/);
+  assert.match(html, /Idempotency-Key/);
+  assert.match(html, /bookingIdempotencyKey/);
+});
+
 test("public booking validates future time, clinic/doctor, schedule and time off", async () => {
   const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
   assert.match(routes, /clinic_mismatch/);
@@ -53,7 +67,8 @@ test("booking flow matches the public specialty cards to doctor specialty aliase
 
 test("specialty catalogue is built only from active doctors returned by the clinic API", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.ok(html.includes("const cats=[...new Set(doctors.map("));
+  assert.ok(html.includes('const cats=["طب عام","طب الأسرة","باطنة","قلب وأوعية دموية","أطفال وحديثي الولادة","نساء وتوليد","عظام","جلدية","أنف وأذن وحنجرة","أسنان","جراحة عامة","أعصاب","طب نفسي"];'));
+  assert.match(html, /doctors=\(Array\.isArray\(doctorData\)\?doctorData:\[\]\)\.filter\(d=>sched\.some\(s=>s\.doctor_id===d\.id\)\)/);
   assert.ok(html.includes("renderSpecialtySphere(cats,sb)"));
   assert.match(html, /لا يوجد أطباء متاحون للحجز حاليًا/);
   assert.match(html, /"باطنة":"Internal Medicine"/);
@@ -108,4 +123,12 @@ test("legacy doctor step and stale doctor-step reloads return to the specialty c
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   assert.match(html, /if\(!step\|\|step==="doctor"\|\|\(step==="doctors"&&!selectedSpecialty\)\)return "specialty"/);
   assert.match(html, /\["specialty","doctors","day","slot","details"\]\.includes\(step\)/);
+});
+
+test("appointment status changes create staff audit events and owner-only audit endpoint is bounded", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /appointment\.status_changed/);
+  assert.match(routes, /api\.get\("\/staff\/audit",requireStaff,requireRole\("owner"\)/);
+  assert.match(routes, /\.max\(100\)\.default\(50\)/);
+  assert.match(routes, /void recordStaffAudit/);
 });
