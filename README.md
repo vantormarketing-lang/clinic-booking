@@ -10,8 +10,8 @@ Release review date: 30 November 2026.
 - Admin dashboard: https://orvana-clinic.pages.dev/admin.html
 - Staff account signup: https://orvana-clinic.pages.dev/admin-setup.html
 - API service: https://clinic-booking-api-production-128b50ae.up.railway.app
-- Source branch: `main-site-upgrade`
-- Backup Pages project: https://clinic-booking-azx.pages.dev/
+- Source branch: `main`
+- Secondary Pages project: https://clinic-booking-azx.pages.dev/
 
 The `pages.dev` host is a deployment address. A clinic-owned custom domain has not been attached.
 
@@ -48,10 +48,13 @@ The `pages.dev` host is a deployment address. A clinic-owned custom domain has n
 
 ## Current deployment state
 
-- The last independently confirmed successful GitHub build, production Docker build, and Cloudflare Pages production check in this project history were for commit `451db6ad27fa2b99cb5219deccfc95fecd6f92de`.
-- The branch has since received further frontend changes to connect the designed public booking page to the Railway API, load specialties from active doctors, and calculate available slots using the clinic timezone. The automated deployment status for these newer commits has not yet been independently confirmed.
-- Railway's API was previously deployed successfully with its database schema health check passing. The current live deployment status should be confirmed in Railway before relying on a new API/backend release.
-- The API backend was not changed in the latest public-page and team-onboarding updates. Those updates are frontend/static changes and are expected to deploy through the connected Cloudflare Pages branch.
+- Latest verified commit: `5e41baf07156cc71cb1aba84c3d83015d79f57c9` (admin appointment date-range default).
+- Both Cloudflare Pages checks for `clinic-booking` and `orvana-clinic` completed successfully for this commit.
+- Live smoke checks on 30 November 2026 returned `GET /health` = `ok:true` and `GET /health/db` = `ok:true`, with the required schema checks passing.
+- The public clinic, doctors, and weekly schedules endpoints responded successfully. The staff `/me`, appointments, and doctors endpoints returned HTTP 401 without a bearer token, as expected.
+- The admin now defaults to today through the next 30 days so upcoming bookings are included. The owner still needs to verify the table in their signed-in browser.
+
+Do not treat a source-branch commit as live until the corresponding Cloudflare Pages deployment completes successfully. Use an isolated Neon test branch for booking integration tests, never production patient records.
 
 Do not treat a source-branch commit as live until the corresponding Cloudflare Pages deployment completes successfully. Use an isolated Neon test branch for booking integration tests, never production patient records.
 
@@ -64,8 +67,8 @@ The Neon project has a `production` branch and isolated test branches.
 - Two active doctors.
 - Nine weekly schedule intervals.
 - One owner account is registered; no receptionist or doctor staff accounts have been added yet.
-- Zero doctor-account links, appointments, and patients.
-- Doctor-specific addresses are not populated.
+- Zero doctor-account links at the last staff-account review; doctor-specific addresses are still not populated.
+- At least one appointment has since been confirmed in production during the user-led booking test; this is no longer a zero-appointments database.
 
 The `clinic-db-test-clean` branch contains synthetic staff/appointment test records. Never copy its patient or appointment rows into production.
 
