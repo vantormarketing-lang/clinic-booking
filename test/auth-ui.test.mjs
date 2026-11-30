@@ -35,3 +35,13 @@ test("admin setup provides owner bootstrap and team role controls without exposi
  assert.match(ui, /data-view="team"/);
  assert.match(ui, /\/staff\/team/);
 });
+
+test("first owner setup checks bootstrap configuration before creating an Auth account", async () => {
+ const setup = await readFile(new URL("../public/admin-setup.html", import.meta.url), "utf8");
+ const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+ assert.match(routes, /bootstrapConfigured: Boolean\(process\.env\.OWNER_BOOTSTRAP_TOKEN\)/);
+ assert.match(setup, /ownerBootstrapConfigured=!!result\?\.bootstrapConfigured/);
+ assert.match(setup, /bootstrapStatusReady/);
+ assert.match(setup, /لا يمكن إنشاء أول حساب مالك قبل إعداد رمز التهيئة/);
+ assert.match(setup, /انتظر اكتمال فحص إعداد حساب الإدارة/);
+});
