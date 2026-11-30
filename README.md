@@ -18,8 +18,8 @@ The `pages.dev` host is a deployment address. A clinic-owned custom domain has n
 ## Verified capabilities
 
 ### Public booking site
-- Fourteen specialty cards with center/left/right carousel navigation and a separate doctor-selection screen.
-- Doctor availability based on weekly schedules, existing appointments, and doctor time off.
+- Specialty cards are generated from active doctors configured in Neon; patients select a specialty, doctor, working date, and available time.
+- The public booking page reads clinic, doctor, schedule, and busy-slot data from the same Railway API and Neon production database used by administration.
 - Booking validation for clinic, active doctor, Egyptian mobile format, future dates, visit type, and scheduled working hours.
 - Transactional booking writes and a database exclusion constraint that rejects overlapping appointments.
 - High-contrast name/mobile inputs and dark, readable visit-type dropdown options.
@@ -62,7 +62,8 @@ The Neon project has a `production` branch and isolated test branches.
 - One clinic record (`demo-clinic`, displayed as `عيادة النور`).
 - Two active doctors.
 - Nine weekly schedule intervals.
-- Zero staff accounts, zero appointments, zero patients, and zero doctor-account links.
+- One owner account is registered; receptionist and doctor staff accounts have not been added yet.
+- Zero doctor-account links, appointments, and patients.
 - Doctor-specific addresses are not populated.
 
 The `clinic-db-test-clean` branch contains synthetic staff/appointment test records. Never copy its patient or appointment rows into production.
@@ -91,7 +92,7 @@ Neon Auth currently uses the shared Neon email sender. A clinic-branded SMTP pro
 
 ## Final clinic-specific items before real patient records
 
-The technical deployment and schema checks are passing, but these clinic-owned details still need confirmation:
+The technical schema and booking constraints are in place. Before real patient records are used, these clinic-owned details still need confirmation:
 - Verify the clinic phone and WhatsApp contact values before displaying them to patients.
 - Add each doctor's actual clinic address/location in the owner dashboard.
 - Confirm the clinic's final public domain if it will not use the `pages.dev` address.
