@@ -76,3 +76,13 @@ test("appointment refresh errors are isolated from doctor-list errors", async ()
   assert.doesNotMatch(refresh, /loadDoctors/);
   assert.match(html, /تعذر تحميل قائمة الأطباء/);
 });
+
+test("weekly schedule input validates weekdays, times, interval order and overlaps", async () => {
+  const routes = await readFile(new URL("../src/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /weekday:z\.number\(\)\.int\(\)\.min\(0\)\.max\(6\)/);
+  assert.match(routes, /startTime:z\.string\(\)\.regex/);
+  assert.match(routes, /endTime:z\.string\(\)\.regex/);
+  assert.match(routes, /item\.startTime>=item\.endTime/);
+  assert.match(routes, /overlapping_intervals/);
+  assert.match(routes, /z\.array\(scheduleEntry\)\.max\(28\)/);
+});
