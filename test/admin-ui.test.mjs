@@ -2,6 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+test("new doctor specialty is restricted to the exact public booking catalog", async () => {
+  const html = await readFile(new URL("../public/admin-doctor-new.html", import.meta.url), "utf8");
+  assert.match(html, /<select id="doctorSpecialty" required>/);
+  for (const specialty of ["طب عام","طب الأسرة","باطنة","قلب وأوعية دموية","أطفال وحديثي الولادة","نساء وتوليد","عظام","جلدية","أنف وأذن وحنجرة","أسنان","جراحة عامة","أعصاب","طب نفسي"]) {
+    assert.ok(html.includes(`<option value="${specialty}">${specialty}</option>`));
+  }
+  assert.doesNotMatch(html, /<input id="doctorSpecialty"/);
+});
+
 test("admin UI is present and uses staff API, not direct database access", async () => {
   const html = await readFile(new URL("../public/admin.html", import.meta.url), "utf8");
   assert.match(html, /\/staff\/me/);
