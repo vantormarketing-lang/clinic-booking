@@ -150,12 +150,32 @@ header,main{position:relative!important;z-index:2!important}
 #specialtySphere,#specialties{width:100%!important;height:100%!important;position:absolute!important;inset:0!important;transform:none!important;transform-style:flat!important}
 #specialties .specialty-chip{position:absolute!important;left:50%!important;top:50%!important;width:158px!important;max-width:158px!important;min-width:158px!important;height:88px!important;min-height:88px!important;max-height:88px!important;padding:10px!important;margin:0!important;box-sizing:border-box!important;border-radius:16px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:normal!important;font-size:1.12rem!important;line-height:1.25!important;background:linear-gradient(145deg,rgba(92,20,38,.92) 0%,rgba(48,12,24,.96) 52%,rgba(12,12,16,.98) 100%)!important;border:1px solid rgba(130,48,68,.42)!important;box-shadow:inset 0 1px 0 rgba(255,238,222,.10),0 0 15px rgba(66,12,25,.18)!important;color:#f2e5cf!important;backdrop-filter:blur(16px)!important;transition:transform .25s ease,filter .25s ease,opacity .25s ease!important;visibility:visible!important;pointer-events:auto!important;touch-action:none!important;user-select:none!important;cursor:pointer!important}
 @media(max-width:480px){#specialtyStage{height:245px!important;min-height:245px!important}#specialties .specialty-chip{width:140px!important;max-width:140px!important;min-width:140px!important;height:82px!important;min-height:82px!important;max-height:82px!important;font-size:.82rem!important}}
+</style><style id="booking-form-contrast">
+/* Keep booking fields readable and native visit options visible on dark glass. */
+#formSec input,#formSec select{
+  color:#f8fbff!important;
+  background:rgba(13,25,36,.96)!important;
+  border:1px solid rgba(190,220,240,.52)!important;
+  color-scheme:dark!important;
+}
+#formSec input::placeholder{
+  color:#edf5fb!important;
+  opacity:1!important;
+}
+#formSec select option{
+  color:#f8fbff!important;
+  background-color:#1a2937!important;
+}
+#formSec input:focus,#formSec select:focus{
+  outline:2px solid rgba(104,202,245,.5)!important;
+  outline-offset:1px;
+}
 </style><body><div class="orvana-smoke orvana-smoke-a" aria-hidden="true"></div><div class="orvana-smoke orvana-smoke-b" aria-hidden="true"></div><header class="brand-header"><h1 id="clinic"><span class="logo-letter l1">O</span><span class="logo-letter l2">r</span><span class="logo-letter l3">v</span><span class="logo-letter l4">a</span><span class="logo-letter l5">n</span><span class="logo-letter l6">a</span></h1><p class="brand-tagline" id="welcome"><span class="tag-burgundy">CLINIC</span><span class="tag-white"> · CARE THAT </span><span class="tag-feels">FEELS</span><span class="tag-white"> PERSONAL</span></p></header><main>
 <section id="doctorSec"><h3 class="step-heading specialty-heading"><span class="heading-glow" aria-hidden="true"></span>اختار التخصص</h3><div id="specialtyStage" aria-label="شبكة التخصصات الطبية ثلاثية الأبعاد"><div id="specialtySphere"><div id="specialties" class="options"></div></div></div></section>
 <section id="doctorsSec" class="hidden"><button class="cta stepback" id="backSpecialties" type="button">← رجوع للتخصصات</button><h3 class="step-heading doctor-heading">اختار الدكتور</h3><div id="docs" class="options"></div></section>
 <section id="daysSec" class="hidden"><h2>٢. اليوم</h2><button class="cta stepback" id="backDoctor" type="button">رجوع للأطباء</button><div id="doctorLocation" class="doctor-location hidden"><strong>موقع الدكتور</strong><p id="doctorAddress"></p><a id="doctorMapLink" target="_blank" rel="noopener">فتح الموقع على الخريطة</a></div><div id="days" class="options"></div></section>
 <section id="slotsSec" class="hidden"><h2>٣. الميعاد</h2><button class="cta stepback" id="backDay" type="button">رجوع للأيام</button><div id="slots" class="options"></div></section>
-<section id="formSec" class="hidden"><h2>٤. بيانات الحجز</h2><button class="cta stepback" id="backSlots" type="button">رجوع للمواعيد</button><input id="name" placeholder="الاسم بالكامل"><input id="phone" inputmode="numeric" placeholder="رقم الموبايل 01xxxxxxxxx"><select id="type"><option value="checkup">كشف</option><option value="consultation">استشارة</option><option value="followup">إعادة</option></select><button class="cta" id="book">تأكيد الحجز</button><div id="msg"></div></section>
+<section id="formSec" class="hidden"><h2>٤. بيانات الحجز</h2><button class="cta stepback" id="backSlots" type="button">رجوع للمواعيد</button><input id="name" aria-label="الاسم بالكامل" autocomplete="name" placeholder="الاسم بالكامل"><input id="phone" type="tel" aria-label="رقم الموبايل" autocomplete="tel" inputmode="numeric" placeholder="رقم الموبايل 01xxxxxxxxx"><select id="type" aria-label="نوع الزيارة"><option value="checkup">كشف</option><option value="consultation">استشارة</option><option value="followup">إعادة</option></select><button class="cta" id="book">تأكيد الحجز</button><div id="msg"></div></section>
 </main><script>
 const slug=new URLSearchParams(location.search).get("c")||"demo-clinic", $=id=>document.getElementById(id);let clinic,doctors=[],sched=[],doc,day,slot,bookingDataReady=false;
 function goPage(page,replace=false){const u=new URL(location.href);u.searchParams.set("step",page);history[replace?"replaceState":"pushState"]({bookingStep:page},"",u);}
