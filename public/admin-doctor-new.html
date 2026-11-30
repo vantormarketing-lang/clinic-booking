@@ -23,7 +23,7 @@ button:disabled{opacity:.6;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:w
 <section id="createForm" class="hidden">
  <section class="panel"><h2>البيانات الأساسية</h2><div class="grid">
   <div class="field"><label for="doctorName">اسم الطبيب *</label><input id="doctorName" maxlength="120" placeholder="اسم الطبيب بالكامل"></div>
-  <div class="field"><label for="doctorSpecialty">التخصص *</label><select id="doctorSpecialty" required><option value="" selected disabled>اختر التخصص من القائمة</option><option value="طب عام">طب عام</option><option value="طب الأسرة">طب الأسرة</option><option value="باطنة">باطنة</option><option value="قلب وأوعية دموية">قلب وأوعية دموية</option><option value="أطفال وحديثي الولادة">أطفال وحديثي الولادة</option><option value="نساء وتوليد">نساء وتوليد</option><option value="عظام">عظام</option><option value="جلدية">جلدية</option><option value="أنف وأذن وحنجرة">أنف وأذن وحنجرة</option><option value="أسنان">أسنان</option><option value="جراحة عامة">جراحة عامة</option><option value="أعصاب">أعصاب</option><option value="طب نفسي">طب نفسي</option></select></div>
+  <div class="field"><label for="doctorSpecialty">التخصص *</label><input id="doctorSpecialty" type="text" maxlength="120" required placeholder="اكتب تخصص الطبيب"></div>
   <div class="field"><label for="doctorFee">سعر الكشف بالجنيه</label><input id="doctorFee" type="number" min="0" step="1" placeholder="اختياري"></div>
   <div class="field"><label for="doctorSlot">مدة الحجز بالدقائق *</label><input id="doctorSlot" type="number" min="5" max="240" step="5" value="20"></div>
   <div class="field" style="grid-column:1/-1"><label for="doctorAddress">عنوان الطبيب أو موقع العيادة</label><input id="doctorAddress" maxlength="400" placeholder="اكتب العنوان أو وصف الموقع"></div>
