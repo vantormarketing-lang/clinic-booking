@@ -54,7 +54,7 @@ button{min-width:0;max-width:100%;padding:11px 16px;border:1px solid transparent
   <div id="teammsg" class="message hidden"></div>
   <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدكتور المرتبط</th></tr></thead><tbody id="teamRows"></tbody></table></div>
 </section></section>
-<p class="foot">بيئة اختبار — استخدم بيانات تجريبية فقط، ولا تُدخل بيانات مرضى حقيقية قبل اعتماد التشغيل.</p></main>
+<p class="foot">لوحة إدارة العيادة — لا تُدخل بيانات مرضى حقيقية قبل اعتماد سياسة الخصوصية وإجراءات التشغيل.</p></main>
 <script src="/admin-auth.bundle.js"></script><script>
 const $=id=>document.getElementById(id);let token="",staff=null;
 function showView(view,historyPush=true){document.querySelectorAll("#dashboard .view").forEach(v=>v.classList.add("hidden"));$("view"+({summary:"Summary",appointments:"Appointments",doctors:"Doctors",team:"Team"})[view]).classList.remove("hidden");document.querySelectorAll("#navtabs button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="team")loadTeam();if(view==="doctors")loadDoctors();if(historyPush){const u=new URL(location.href);u.searchParams.set("adminPage",view);history.pushState({adminPage:view},"",u)}}
