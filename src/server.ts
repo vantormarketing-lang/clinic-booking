@@ -23,7 +23,9 @@ app.get("/health/db",async(_q,r)=>{
   try{
     const {rows}=await pool.query(`
       SELECT
-        to_regclass('public.doctor_staff_links') IS NOT NULL AS doctor_staff_links,\n        to_regclass('public.booking_idempotency') IS NOT NULL AS booking_idempotency,\n        to_regclass('public.audit_events') IS NOT NULL AS audit_events,
+        to_regclass('public.doctor_staff_links') IS NOT NULL AS doctor_staff_links,
+        to_regclass('public.booking_idempotency') IS NOT NULL AS booking_idempotency,
+        to_regclass('public.audit_events') IS NOT NULL AS audit_events,
         EXISTS (
           SELECT 1 FROM information_schema.columns
           WHERE table_schema='public' AND table_name='doctors' AND column_name='address'
