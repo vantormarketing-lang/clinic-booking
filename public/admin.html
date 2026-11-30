@@ -39,7 +39,7 @@ button{min-width:0;max-width:100%;padding:11px 16px;border:1px solid transparent
 <section id="login" class="panel"><h2>تسجيل دخول الموظفين</h2><p>استخدم بريد الموظف وكلمة المرور. الحسابات غير المسجلة كموظفين لن تتمكن من الدخول للوحة.</p><div class="grid"><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="staff@example.com"></div><div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div></div><div class="actions"><button id="connect">تسجيل الدخول</button></div><div id="loginmsg" class="message hidden"></div><p style="margin-top:14px"><a href="/admin-setup.html" style="color:#8ddcf5">إنشاء حساب موظف جديد</a></p></section>
 <nav id="navtabs" class="navtabs hidden" aria-label="التنقل داخل الإدارة"><button type="button" data-view="summary" class="active">الرئيسية</button><button type="button" data-view="appointments">المواعيد</button><button type="button" data-view="doctors">الأطباء</button><button type="button" data-view="team" id="teamTab" class="hidden">الفريق</button></nav>
 <section id="dashboard" class="hidden"><div class="dashboard-heading"><div><p class="eyebrow">ORVANA · MANAGEMENT</p><h2>لوحة إدارة العيادة</h2><p>إدارة المواعيد والأطباء وصلاحيات فريق العمل من مكان واحد.</p></div><span class="session-pill">جلسة إدارة نشطة</span></div><div id="globalmsg" class="message hidden" role="status" aria-live="polite"></div><div id="viewSummary" class="panel view"><div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>نظرة عامة</h2><p>بيانات الجلسة وحركة المواعيد الحالية.</p></div></div><div class="cards"><div class="stat"><strong id="staffname">—</strong><small>المستخدم</small></div><div class="stat"><strong id="role">—</strong><small>الصلاحية</small></div><div class="stat"><strong id="count">—</strong><small>المواعيد خلال الفترة</small></div></div></div>
-<section id="viewAppointments" class="panel view hidden"><div class="section-heading"><div><p class="eyebrow">SCHEDULE</p><h2>إدارة المواعيد</h2><p>ابحث في الحجوزات حسب الفترة، وراجع حالتها أو حدّثها.</p></div></div><div class="grid"><div class="field"><label>من</label><input type="date" id="from"></div><div class="field"><label>إلى</label><input type="date" id="to"></div></div><div class="actions"><button id="refresh">تحديث</button></div><div id="appmsg" class="message hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>المريض</th><th>الهاتف</th><th>الدكتور</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>تغيير الحالة</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="viewAppointments" class="panel view hidden"><div class="section-heading"><div><p class="eyebrow">SCHEDULE</p><h2>إدارة المواعيد</h2><p>ابحث في الحجوزات حسب الفترة، وراجع حالتها أو حدّثها.</p></div></div><div class="grid"><div class="field"><label>من</label><input type="date" id="from"></div><div class="field"><label>إلى</label><input type="date" id="to"></div></div><div class="field" style="margin-top:10px"><label>بحث برقم الحجز (5 أرقام)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bookingSearch" inputmode="numeric" maxlength="5" placeholder="مثال: 48217" style="max-width:220px"><button type="button" id="searchBooking">بحث بالكود</button><button type="button" id="clearBookingSearch" class="subtle">مسح البحث</button></div></div><div class="actions"><button id="refresh">تحديث</button></div><div id="appmsg" class="message hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>رقم الحجز</th><th>المريض</th><th>الهاتف</th><th>الدكتور</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>تغيير الحالة</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section id="viewDoctors" class="panel view hidden"><div class="section-heading"><div><p class="eyebrow">DOCTORS</p><h2>إدارة الأطباء</h2><p>أضف الأطباء وحدّث بياناتهم وساعات عملهم ومواقعهم واربط حساباتهم.</p></div></div>
 <div id="doctors" class="grid"></div></section>
 <section id="viewTeam" class="panel view hidden">
@@ -103,18 +103,14 @@ void (async()=>{
   }catch{}
 })();
 async function refresh(){
-  const fromValue=$("from").value,toValue=$("to").value;
-  if(!fromValue||!toValue)return message($("appmsg"),"اختر تاريخ البداية والنهاية",true);
-  const fromDate=new Date(fromValue+"T00:00:00"),toDate=new Date(toValue+"T00:00:00");
-  if(Number.isNaN(fromDate.getTime())||Number.isNaN(toDate.getTime())||toDate<fromDate)return message($("appmsg"),"راجع نطاق التاريخ المحدد",true);
-  const from=fromDate.toISOString();toDate.setDate(toDate.getDate()+1);
+  const bookingCode=$("bookingSearch").value.trim();let query="";if(bookingCode){if(!/^\d{5}$/.test(bookingCode))return message($("appmsg"),"رقم الحجز يجب أن يتكون من 5 أرقام",true);query="bookingCode="+encodeURIComponent(bookingCode)}else{const fromValue=$("from").value,toValue=$("to").value;if(!fromValue||!toValue)return message($("appmsg"),"اختر تاريخ البداية والنهاية",true);const fromDate=new Date(fromValue+"T00:00:00"),toDate=new Date(toValue+"T00:00:00");if(Number.isNaN(fromDate.getTime())||Number.isNaN(toDate.getTime())||toDate<fromDate)return message($("appmsg"),"راجع نطاق التاريخ المحدد",true);const from=fromDate.toISOString();toDate.setDate(toDate.getDate()+1);query="from="+encodeURIComponent(from)+"&to="+encodeURIComponent(toDate.toISOString())}
   $("rows").textContent="";$("appmsg").classList.add("hidden");$("refresh").disabled=true;
   try{
-    const appointments=await api("/staff/appointments?from="+encodeURIComponent(from)+"&to="+encodeURIComponent(toDate.toISOString()));
+  const appointments=await api("/staff/appointments?"+query);
     $("count").textContent=appointments.length;
     appointments.forEach(a=>{
       const tr=document.createElement("tr");
-      const cells=[a.full_name,a.phone,a.doctor_name,new Date(a.starts_at).toLocaleString("ar-EG"),({checkup:"كشف",consultation:"استشارة",followup:"إعادة"})[a.visit_type]||a.visit_type,a.status];
+      const cells=[a.booking_code,a.full_name,a.phone,a.doctor_name,new Date(a.starts_at).toLocaleString("ar-EG"),({checkup:"كشف",consultation:"استشارة",followup:"إعادة"})[a.visit_type]||a.visit_type,a.status];
       cells.forEach(value=>{const td=document.createElement("td");td.textContent=value??"";tr.append(td)});
       const td=document.createElement("td");
       const options=staff.staff.role==="doctor"?["arrived","in_progress","done"]:["booked","confirmed","arrived","in_progress","done","cancelled","no_show"];
@@ -127,7 +123,7 @@ async function refresh(){
       }else td.textContent="عرض فقط";
       tr.append(td);$("rows").append(tr);
     });
-    if(!appointments.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="لا توجد مواعيد في الفترة المحددة";tr.append(td);$("rows").append(tr)}
+    if(!appointments.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.textContent="لا توجد مواعيد في الفترة المحددة";tr.append(td);$("rows").append(tr)}
   }catch(error){
     $("count").textContent="—";
     message($("appmsg"),"تعذر تحميل المواعيد: "+error.message,true);
@@ -189,7 +185,7 @@ $("addTeamMember").onclick=async()=>{
   catch(e){const detail=e.message==="auth_user_not_found"?"الحساب غير موجود بعد. اطلب من الموظف إنشاء حساب أولًا من صفحة إنشاء الحساب، ثم أضفه هنا بنفس البريد.":e.message==="staff_already_exists"?"الحساب مضاف بالفعل إلى فريق العيادة.":e.message==="doctor_already_linked"?"الطبيب مرتبط بحساب آخر بالفعل.":"تعذر إضافة الموظف: "+e.message;message($("teammsg"),detail,true)}
   finally{$("addTeamMember").disabled=false}
 };
-$("refresh").onclick=refresh;$("logout").onclick=async()=>{try{await window.clinicAuth.signOut()}catch{}token="";staff=null;$("password").value="";$("dashboard").classList.add("hidden");$("navtabs").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden");$("welcome").textContent="دخول لوحة الإدارة ومتابعة المواعيد"};
+$("refresh").onclick=refresh;$("searchBooking").onclick=refresh;$("clearBookingSearch").onclick=()=>{$("bookingSearch").value="";refresh()};$("bookingSearch").addEventListener("keydown",event=>{if(event.key==="Enter")refresh()});$("logout").onclick=async()=>{try{await window.clinicAuth.signOut()}catch{}token="";staff=null;$("password").value="";$("dashboard").classList.add("hidden");$("navtabs").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden");$("welcome").textContent="دخول لوحة الإدارة ومتابعة المواعيد"};
 </script><style id="doctor-schedule-editor-styles">
 .admin-create-doctor{margin:12px 0 18px;padding:18px}
 .admin-create-doctor .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
