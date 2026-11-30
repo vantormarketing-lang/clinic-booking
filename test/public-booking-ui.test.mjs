@@ -32,3 +32,19 @@ test("booking page validates Egyptian mobile numbers and clinic-time scheduling"
   assert.match(html, /clinicLocalTimeToUtc/);
   assert.match(html, /clinicTimeZone\(\)/);
 });
+
+test("booking dates and start times use the clinic timezone rather than the visitor timezone", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+  const start = script.indexOf("const clinicTimeZone");
+  const end = script.indexOf("const API_BASE", start);
+  assert.ok(start >= 0 && end > start, "timezone helpers should exist in the booking script");
+  const helpers = script.slice(start, end);
+  const functions = vm.runInNewContext(
+    helpers + ";({dateKey,clinicLocalTimeToUtc,clinicWeekday})",
+    { clinic: { timezone: "Africa/Cairo" } }
+  );
+  assert.equal(functions.dateKey(new Date("2026-11-30T23:30:00.000Z")), "2026-12-01");
+  assert.equal(functions.clinicLocalTimeToUtc("2026-12-01", "09:00").toISOString(), "2026-12-01T07:00:00.000Z");
+  assert.equal(functions.clinicWeekday("2026-12-01"), 2);
+});
