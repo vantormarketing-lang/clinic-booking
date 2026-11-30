@@ -43,3 +43,10 @@ test("booking UI sends the selected local calendar date for busy lookup", async 
   assert.match(html, /dateKey\(d\)/);
   assert.doesNotMatch(html, /d\.toISOString\(\)\.slice\(0,10\)/);
 });
+
+test("booking flow matches the public specialty cards to doctor specialty aliases", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /"باطنة عامة":\["باطنة","باطنة عامة"\]/);
+  assert.match(html, /"طب أسنان":\["أسنان","طب أسنان"\]/);
+  assert.match(html, /const accepted=aliases\[s\]\|\|\[s\]/);
+});
