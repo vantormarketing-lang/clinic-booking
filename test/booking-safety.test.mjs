@@ -71,3 +71,18 @@ test("two specialty cards remain visible on both left and right sides", async ()
   assert.match(html, /const offset=\(i===specialtyCarouselIndex\?-1:1\)\*separation\/2/);
   assert.match(html, /opacity=1;scale=\.84/);
 });
+
+test("doctor chooser opens as a separate full-page section, not nested under specialties", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /<section id="doctorSec">[\s\S]*?<\/section>\s*<section id="doctorsSec" class="hidden">/);
+  assert.doesNotMatch(html, /id="doctorChooser"/);
+  assert.match(html, /\$\("doctorSec"\)\.classList\.add\("hidden"\);\$\("doctorsSec"\)\.classList\.remove\("hidden"\)/);
+  assert.match(html, /goPage\("doctors"\)/);
+});
+test("specialty back button and browser history restore the correct full-page view", async () => {
+  const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /\$\("doctorsSec"\)\.classList\.add\("hidden"\);\s*\$\("doctorSec"\)\.classList\.remove\("hidden"\)/);
+  assert.match(html, /function renderBookingStep\(step\)/);
+  assert.match(html, /window\.addEventListener\("popstate",\(\)=>renderBookingStep\(currentPage\(\)\)\)/);
+  assert.match(html, /doctors:"doctorsSec"/);
+});
