@@ -201,7 +201,16 @@ $("backSlots").onclick=()=>{goPage("slot");$("formSec").classList.add("hidden");
 window.addEventListener("popstate",()=>renderBookingStep(currentPage()));
 load();
 renderBookingStep(currentPage());
-</script></body>
+</script>
+<style id="orvana-booking-form-contrast-fix">
+/* Booking form contrast: name, mobile, and visit-type dropdown */
+#formSec input#name,#formSec input#phone{color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;background:rgba(20,29,39,.78)!important;border-color:rgba(230,240,250,.48)!important}
+#formSec input#name::placeholder,#formSec input#phone::placeholder{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;font-weight:600!important}
+#formSec select#type{color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(20,29,39,.9)!important;border-color:rgba(230,240,250,.5)!important}
+#formSec select#type option{color:#fff!important;background:#252e39!important}
+#formSec input#name:focus,#formSec input#phone:focus,#formSec select#type:focus{border-color:#8ee0ff!important;box-shadow:0 0 0 3px rgba(115,205,244,.22)!important}
+</style>
+</body>
 <style id="specialty-font-final-fix">
 /* Final override: defeat later legacy specialty-card font rules */
 #specialties .specialty-chip{font-size:1.28rem!important;line-height:1.3!important;font-weight:600!important}
