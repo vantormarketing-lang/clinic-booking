@@ -159,7 +159,7 @@ header,main{position:relative!important;z-index:2!important}
 </main><script>
 const slug=new URLSearchParams(location.search).get("c")||"demo-clinic", $=id=>document.getElementById(id);let clinic,doctors=[],sched=[],doc,day,slot,bookingDataReady=false;
 function goPage(page,replace=false){const u=new URL(location.href);u.searchParams.set("step",page);history[replace?"replaceState":"pushState"]({bookingStep:page},"",u);}
-function currentPage(){const step=new URLSearchParams(location.search).get("step")||"specialty";return step==="doctor"?"doctors":step;}
+function currentPage(){const step=new URLSearchParams(location.search).get("step");if(!step||step==="doctor"||(step==="doctors"&&!selectedSpecialty))return "specialty";return ["specialty","doctors","day","slot","details"].includes(step)?step:"specialty";}
 const daytxt=d=>d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}),timtxt=d=>d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}),dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 async function api(path,opts){let r=await fetch("/api"+path,opts);let j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||"error"),{status:r.status});return j}
 function msg(t,k){$("msg").className="msg "+k;$("msg").textContent=t}
