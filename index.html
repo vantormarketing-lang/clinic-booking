@@ -1,186 +1,480 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حجز موعد</title>
-<style>
-:root{--p:#0ea5a4;--bg:#f8fafc;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--tx:#e5e7eb;--mut:#94a3b8;--bd:#24304a}}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx)}
-header{background:var(--p);color:#fff;padding:28px 16px;text-align:center}
-header h1{margin:0 0 6px;font-size:1.6rem}
-header p{margin:0;opacity:.95}
-main{max-width:640px;margin:0 auto;padding:16px}
-section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
-h2{margin:0 0 12px;font-size:1.05rem}
-.grid{display:flex;flex-wrap:wrap;gap:8px}
-button,input,select{font:inherit}
-.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 14px;cursor:pointer}
-.chip.on{background:var(--p);border-color:var(--p);color:#fff}
-.doc{flex:1 1 100%;text-align:right}
-.doc small{display:block;color:var(--mut)}
-.doc.on small{color:#e6fffe}
-input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-bottom:10px}
-.go{width:100%;padding:14px;border:0;border-radius:12px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}
-.go:disabled{opacity:.5}
-.msg{padding:12px;border-radius:10px;margin-top:10px}
-.err{background:#fee2e2;color:#991b1b}
-.ok{background:#dcfce7;color:#166534}
-.hide{display:none}
-.mut{color:var(--mut)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17232e">
+  <meta name="description" content="احجز موعدك في العيادة بسهولة، واختر التخصص والطبيب والميعاد المناسب.">
+  <title>حجز موعد | ORVANA CLINIC</title>
+  <style>
+    :root{color-scheme:dark;--accent:#70cef3;--accent-2:#9bdef5;--bg:#101820;--panel:rgba(190,211,228,.09);--line:rgba(190,211,228,.19);--text:#f2f7fb;--muted:#afbfcc;--good:#8de0b4;--danger:#ffc0c0}
+    *{box-sizing:border-box}
+    html{min-width:320px;scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#304657 0%,#1a2833 38%,#101820 100%);color:var(--text);font:16px/1.65 system-ui,Tahoma,Arial,sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .shell{width:min(100% - 28px,1060px);margin:0 auto}
+    header{padding:28px 0 18px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .logo{display:none;width:54px;height:54px;object-fit:contain;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:5px}
+    .brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,rgba(112,206,243,.23),rgba(255,255,255,.05));border:1px solid rgba(155,222,245,.3);color:var(--accent);font-weight:900;letter-spacing:.08em}
+    .brand-name{margin:0;font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+    .brand-kicker{margin:4px 0 0;color:var(--muted);font-size:.78rem;letter-spacing:.12em}
+    .hero{position:relative;overflow:hidden;margin:16px 0 22px;padding:clamp(22px,5vw,44px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(125deg,rgba(160,191,213,.16),rgba(83,112,136,.08));box-shadow:0 20px 55px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(20px)}
+    .hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;left:-75px;top:-105px;background:radial-gradient(circle,rgba(112,206,243,.19),transparent 70%);pointer-events:none}
+    .eyebrow{margin:0 0 8px;color:var(--accent);font-size:.74rem;font-weight:850;letter-spacing:.17em}
+    h1{max-width:720px;margin:0;font-size:clamp(1.7rem,5vw,2.65rem);line-height:1.2}
+    .hero p:last-child{max-width:650px;margin:13px 0 0;color:#c6d4de}
+    main{padding-bottom:46px}
+    .panel{margin:14px 0;padding:clamp(17px,3vw,25px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(194,211,225,.105),rgba(130,153,174,.055));box-shadow:0 14px 36px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(16px)}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+    .section-head h2{margin:0;font-size:1.12rem}
+    .section-head p{margin:5px 0 0;color:var(--muted);font-size:.89rem}
+    .step{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border:1px solid rgba(112,206,243,.28);border-radius:9px;color:var(--accent);font:800 .78rem Arial,sans-serif;letter-spacing:.06em}
+    .specialties,.doctors,.dates,.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+    .choice{width:100%;min-width:0;min-height:90px;padding:16px;text-align:right;color:var(--text);border:1px solid rgba(190,211,228,.19);border-radius:17px;background:linear-gradient(140deg,rgba(196,215,231,.13),rgba(114,143,166,.07));transition:border-color .18s ease,background .18s ease,transform .18s ease}
+    .choice:hover{border-color:rgba(112,206,243,.62);background:rgba(112,206,243,.13);transform:translateY(-2px)}
+    .choice.selected{border-color:var(--accent);background:linear-gradient(140deg,rgba(112,206,243,.22),rgba(112,206,243,.08));box-shadow:0 0 0 2px rgba(112,206,243,.09)}
+    .choice strong{display:block;font-size:1rem;font-weight:800}
+    .choice small{display:block;margin-top:5px;color:var(--muted);font-size:.82rem}
+    .doctor-choice{min-height:112px}
+    .doctor-choice .fee{display:inline-block;margin-top:11px;padding:4px 9px;border:1px solid rgba(112,206,243,.25);border-radius:9px;background:rgba(112,206,243,.10);color:#dff6ff;font-size:.83rem;font-weight:750}
+    .doctor-location{display:block;margin-top:7px;color:var(--muted);font-size:.78rem}
+    .dates{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+    .date-choice,.time-choice{min-height:58px;text-align:center;padding:12px}
+    .time-choice{min-height:50px}
+    .field{margin:12px 0}
+    .field label{display:block;margin:0 0 7px;color:#c5d4df;font-size:.9rem;font-weight:700}
+    input,select{display:block;width:100%;min-width:0;padding:13px 14px;border:1px solid rgba(180,205,225,.25);border-radius:12px;background:rgba(12,21,31,.78);color:var(--text);outline:none}
+    input::placeholder{color:#899cab}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(112,206,243,.13)}
+    option{background:#17232e;color:#f2f7fb}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .primary{width:100%;margin-top:10px;padding:14px 18px;border:0;border-radius:13px;background:linear-gradient(120deg,#64c2eb,#9bdef5);color:#10232e;font-weight:850;transition:filter .16s ease}
+    .primary:hover{filter:brightness(1.06)}
+    .primary:disabled{opacity:.55;cursor:wait}
+    .message{margin-top:14px;padding:13px 15px;border:1px solid rgba(112,206,243,.25);border-radius:12px;background:rgba(82,178,222,.12);color:#dff6ff;overflow-wrap:anywhere}
+    .message.error{border-color:rgba(255,139,139,.28);background:rgba(220,95,105,.13);color:var(--danger)}
+    .message.success{border-color:rgba(141,224,180,.28);background:rgba(76,170,122,.13);color:#d9ffea}
+    .muted{color:var(--muted)}
+    .hidden{display:none!important}
+    .loading{padding:15px;text-align:center;color:var(--muted)}
+    .empty{padding:16px;border:1px dashed rgba(190,211,228,.25);border-radius:13px;color:var(--muted);text-align:center}
+    footer{padding:0 0 28px;color:#91a4b3;text-align:center;font-size:.78rem}
+    @media(max-width:600px){.shell{width:min(100% - 20px,1060px)}header{padding-top:18px}.hero{border-radius:20px}.panel{border-radius:18px}.form-grid{grid-template-columns:1fr}.topline{align-items:flex-start}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
 </head>
 <body>
-<header><h1 id="cname">...</h1><p id="cwelcome"></p></header>
-<main>
-  <section><h2>١. اختار الدكتور</h2><div id="docs" class="grid"></div></section>
-  <section id="s-day" class="hide"><h2>٢. اختار اليوم</h2><div id="days" class="grid"></div></section>
-  <section id="s-slot" class="hide"><h2>٣. اختار الميعاد</h2><div id="slots" class="grid"></div></section>
-  <section id="s-form" class="hide">
-    <h2>٤. بياناتك</h2>
-    <input id="name" placeholder="الاسم بالكامل" autocomplete="name">
-    <input id="phone" placeholder="رقم الموبايل (01xxxxxxxxx)" inputmode="numeric" autocomplete="tel">
-    <select id="vtype">
-      <option value="checkup">كشف</option>
-      <option value="consultation">استشارة</option>
-      <option value="followup">إعادة</option>
-    </select>
-    <button id="book" class="go">تأكيد الحجز</button>
-    <div id="msg"></div>
-  </section>
-</main>
+  <header class="shell">
+    <div class="topline">
+      <div class="brand">
+        <div id="brandMark" class="brand-mark" aria-hidden="true">O</div>
+        <img id="clinicLogo" class="logo" alt="شعار العيادة">
+        <div>
+          <p id="clinicName" class="brand-name">جاري تحميل بيانات العيادة...</p>
+          <p class="brand-kicker">ORVANA CLINIC</p>
+        </div>
+      </div>
+    </div>
+    <section class="hero">
+      <p class="eyebrow">ONLINE BOOKING</p>
+      <h1>احجز موعدك بسهولة</h1>
+      <p id="welcomeText">اختار التخصص والطبيب والوقت المناسب، وبعدها سجّل بياناتك لإرسال طلب الحجز.</p>
+    </section>
+  </header>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-const SUPABASE_URL = "https://hcxoysslyfsktnrshoaw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_GS7BQDm2thndbsYv-P5Q4w_SgCZVlV4";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { db: { schema: "clinic" } });
-const slug = new URLSearchParams(location.search).get("c") || "demo-clinic";
-const $ = id => document.getElementById(id);
-let clinic, doctors = [], schedules = [], doctor, day, slot;
+  <main class="shell">
+    <section id="specialtyPanel" class="panel">
+      <div class="section-head">
+        <div><p class="eyebrow">STEP 01</p><h2>اختار التخصص</h2><p>التخصصات المعروضة مبنية على الأطباء المتاحين للحجز حاليًا.</p></div>
+        <span class="step">01</span>
+      </div>
+      <div id="specialties" class="specialties"><div class="loading">جاري تحميل التخصصات...</div></div>
+    </section>
 
-const fmtDay = d => d.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
-const fmtTime = d => d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+    <section id="doctorPanel" class="panel hidden">
+      <div class="section-head">
+        <div><p class="eyebrow">STEP 02</p><h2>اختار الطبيب</h2><p id="doctorHint">الأطباء المتاحون في التخصص المحدد.</p></div>
+        <span class="step">02</span>
+      </div>
+      <div id="doctors" class="doctors"></div>
+    </section>
 
-function btn(text, cls, onclick) {
-  const b = document.createElement("button");
-  b.className = cls; b.textContent = text; b.onclick = onclick;
-  return b;
-}
-function showMsg(text, kind) {
-  const m = $("msg"); m.textContent = text; m.className = "msg " + kind;
-}
-function mark(container, el) {
-  container.querySelectorAll(".on").forEach(x => x.classList.remove("on"));
-  el.classList.add("on");
-}
+    <section id="datePanel" class="panel hidden">
+      <div class="section-head">
+        <div><p class="eyebrow">STEP 03</p><h2>اختار اليوم</h2><p>المواعيد حسب جدول العمل المسجل للطبيب.</p></div>
+        <span class="step">03</span>
+      </div>
+      <div id="dates" class="dates"></div>
+    </section>
 
-async function init() {
-  const { data, error } = await sb.from("clinics")
-    .select("*, clinic_branding(*)").eq("slug", slug).single();
-  if (error || !data) { $("cname").textContent = "العيادة غير موجودة"; return; }
-  clinic = data;
-  const b = [].concat(clinic.clinic_branding || [])[0] || {};
-  if (b.primary_color) document.documentElement.style.setProperty("--p", b.primary_color);
-  document.title = clinic.name;
-  $("cname").textContent = clinic.name;
-  $("cwelcome").textContent = b.welcome_message || "";
+    <section id="slotPanel" class="panel hidden">
+      <div class="section-head">
+        <div><p class="eyebrow">STEP 04</p><h2>اختار الميعاد</h2><p id="slotHint">المواعيد المتاحة فقط هي اللي هتظهر هنا.</p></div>
+        <span class="step">04</span>
+      </div>
+      <div id="slots" class="slots"></div>
+    </section>
 
-  const d = await sb.from("doctors").select("*").eq("clinic_id", clinic.id).order("name");
-  doctors = d.data || [];
-  const s = await sb.from("schedules").select("*").in("doctor_id", doctors.map(x => x.id));
-  schedules = s.data || [];
+    <section id="formPanel" class="panel hidden">
+      <div class="section-head">
+        <div><p class="eyebrow">STEP 05</p><h2>بيانات الحجز</h2><p id="bookingSummary">راجع اختيارك واكتب بيانات التواصل.</p></div>
+        <span class="step">05</span>
+      </div>
+      <form id="bookingForm" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="fullName">الاسم بالكامل</label><input id="fullName" name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name" required placeholder="اكتب اسمك بالكامل"></div>
+          <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" required placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="field"><label for="visitType">نوع الزيارة</label><select id="visitType" name="visitType"><option value="checkup">كشف</option><option value="consultation">استشارة</option><option value="followup">إعادة</option></select></div>
+        <button id="bookButton" class="primary" type="submit">إرسال طلب الحجز</button>
+      </form>
+      <div id="bookingMessage" class="message hidden" role="status" aria-live="polite"></div>
+    </section>
 
-  const box = $("docs");
-  doctors.forEach(doc => {
-    const el = btn("", "chip doc", () => { mark(box, el); pickDoctor(doc); });
-    el.append(doc.name);
-    const sm = document.createElement("small");
-    sm.textContent = (doc.specialty || "") + (doc.fee ? " · الكشف " + doc.fee + " جنيه" : "");
-    el.append(sm);
-    box.append(el);
-  });
-}
+    <div id="pageMessage" class="message hidden" role="status" aria-live="polite"></div>
+  </main>
+  <footer class="shell">ORVANA CLINIC · حجز المواعيد الإلكتروني</footer>
 
-function pickDoctor(doc) {
-  doctor = doc; day = null; slot = null;
-  $("s-slot").classList.add("hide"); $("s-form").classList.add("hide");
-  const mine = schedules.filter(s => s.doctor_id === doc.id);
-  const box = $("days"); box.innerHTML = "";
-  for (let i = 0; i < 14; i++) {
-    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
-    if (!mine.some(s => s.weekday === d.getDay())) continue;
-    const el = btn(fmtDay(d), "chip", () => { mark(box, el); pickDay(d, mine); });
-    box.append(el);
-  }
-  if (!box.children.length) { box.textContent = "مفيش مواعيد متاحة للدكتور ده حاليًا"; box.className = "mut"; }
-  else box.className = "grid";
-  $("s-day").classList.remove("hide");
-}
+  <script>
+    "use strict";
+    const API_BASE = "https://clinic-booking-api-production-128b50ae.up.railway.app/api";
+    const CLINIC_SLUG = new URLSearchParams(location.search).get("c") || "demo-clinic";
+    const $ = id => document.getElementById(id);
+    const state = { clinic:null, doctors:[], schedules:[], specialty:null, doctor:null, day:null, slot:null, busy:[] };
+    const weekdayNames = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 
-async function pickDay(d, mine) {
-  day = d; slot = null; $("s-form").classList.add("hide");
-  const box = $("slots"); box.className = "mut"; box.textContent = "جاري تحميل المواعيد...";
-  $("s-slot").classList.remove("hide");
-
-  const from = new Date(d), to = new Date(d); to.setDate(to.getDate() + 1);
-  const { data: busy } = await sb.rpc("busy_slots", {
-    p_doctor: doctor.id, p_from: from.toISOString(), p_to: to.toISOString()
-  });
-  const busyList = (busy || []).map(b => [new Date(b.starts_at), new Date(b.ends_at)]);
-  const step = doctor.slot_minutes * 60000;
-  const now = new Date();
-  const free = [];
-
-  mine.filter(s => s.weekday === d.getDay()).forEach(s => {
-    const [sh, sm] = s.start_time.split(":").map(Number);
-    const [eh, em] = s.end_time.split(":").map(Number);
-    const start = new Date(d); start.setHours(sh, sm, 0, 0);
-    const end = new Date(d); end.setHours(eh, em, 0, 0);
-    for (let t = start.getTime(); t + step <= end.getTime(); t += step) {
-      const a = new Date(t), b = new Date(t + step);
-      const taken = busyList.some(([bs, be]) => a < be && b > bs);
-      if (!taken && a > now) free.push(a);
+    function showMessage(node, message, kind) {
+      node.textContent = message;
+      node.className = "message" + (kind ? " " + kind : "");
+      node.classList.remove("hidden");
     }
-  });
-
-  box.innerHTML = "";
-  if (!free.length) { box.textContent = "اليوم ده مكتمل، جرّب يوم تاني"; return; }
-  box.className = "grid";
-  free.sort((x, y) => x - y).forEach(a => {
-    const el = btn(fmtTime(a), "chip", () => { mark(box, el); slot = a; $("s-form").classList.remove("hide"); $("msg").className = ""; $("msg").textContent = ""; });
-    box.append(el);
-  });
-}
-
-$("book").onclick = async () => {
-  const name = $("name").value.trim();
-  const phone = $("phone").value.replace(/\s|-/g, "");
-  if (name.length < 2) return showMsg("اكتب اسمك بالكامل", "err");
-  if (!/^01[0-9]{9}$/.test(phone)) return showMsg("رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01", "err");
-  $("book").disabled = true;
-
-  const { data, error } = await sb.rpc("book_appointment", {
-    p_clinic: clinic.id, p_doctor: doctor.id, p_name: name, p_phone: phone,
-    p_starts: slot.toISOString(), p_visit_type: $("vtype").value
-  });
-  $("book").disabled = false;
-
-  if (error) {
-    if (error.code === "23P01") {
-      showMsg("الميعاد ده اتحجز من شوية، اختار ميعاد تاني", "err");
-      pickDay(day, schedules.filter(s => s.doctor_id === doctor.id));
-    } else showMsg("حصلت مشكلة، حاول تاني", "err");
-    return;
-  }
-  showMsg("تم الحجز مع " + doctor.name + " يوم " + fmtDay(slot) + " الساعة " + fmtTime(slot) + ". احتفظ بالصفحة دي كإثبات.", "ok");
-  $("s-form").querySelectorAll("input,select").forEach(x => x.disabled = true);
-  $("book").classList.add("hide");
-}
-
-init();
-</script>
+    function hideMessage(node) { node.classList.add("hidden"); node.textContent = ""; }
+    function makeButton(label, className, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", action);
+      return button;
+    }
+    function selectButton(container, selected) {
+      container.querySelectorAll(".choice").forEach(item => item.classList.toggle("selected", item === selected));
+    }
+    function normalizeTime(value) { return String(value || "").slice(0,5); }
+    function timeToMinutes(value) {
+      const parts = normalizeTime(value).split(":").map(Number);
+      return (parts[0] || 0) * 60 + (parts[1] || 0);
+    }
+    function pad(value) { return String(value).padStart(2,"0"); }
+    function dateKey(year, month, day) { return String(year) + "-" + pad(month) + "-" + pad(day); }
+    function zonedParts(date, timeZone) {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone:timeZone, year:"numeric", month:"2-digit", day:"2-digit",
+        hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+      }).formatToParts(date);
+      const result = {};
+      parts.forEach(part => { if (part.type !== "literal") result[part.type] = Number(part.value); });
+      return result;
+    }
+    function clinicToday(timeZone) {
+      const parts = zonedParts(new Date(), timeZone);
+      return { year:parts.year, month:parts.month, day:parts.day };
+    }
+    function addDays(key, offset) {
+      const parts = key.split("-").map(Number);
+      const date = new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+offset,12));
+      return { key:dateKey(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate()), weekday:date.getUTCDay(), date:date };
+    }
+    function localClinicDateTimeToUtc(dayKey, timeValue, timeZone) {
+      const dateParts = dayKey.split("-").map(Number);
+      const timeParts = normalizeTime(timeValue).split(":").map(Number);
+      const target = Date.UTC(dateParts[0],dateParts[1]-1,dateParts[2],timeParts[0],timeParts[1],0);
+      let guess = target;
+      for (let index=0; index<5; index++) {
+        const actual = zonedParts(new Date(guess),timeZone);
+        const represented = Date.UTC(actual.year,actual.month-1,actual.day,actual.hour,actual.minute,actual.second);
+        const adjustment = target - represented;
+        guess += adjustment;
+        if (adjustment === 0) break;
+      }
+      return new Date(guess);
+    }
+    function formatDate(date, timeZone) {
+      return new Intl.DateTimeFormat("ar-EG",{timeZone:timeZone,weekday:"long",day:"numeric",month:"long"}).format(date);
+    }
+    function formatTime(date, timeZone) {
+      return new Intl.DateTimeFormat("ar-EG",{timeZone:timeZone,hour:"numeric",minute:"2-digit"}).format(date);
+    }
+    async function api(path, options) {
+      const response = await fetch(API_BASE + path, Object.assign({
+        headers:{ "Accept":"application/json" }
+      },options || {}));
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(payload && payload.error ? payload.error : "request_failed");
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+    function friendlyError(error) {
+      const messages = {
+        slot_taken:"الميعاد اتحجز للتو. حدّث المواعيد واختار وقتًا آخر.",
+        doctor_time_off:"الطبيب غير متاح في هذا الوقت. اختار ميعادًا آخر.",
+        outside_schedule:"الميعاد لم يعد ضمن ساعات العمل. اختار وقتًا آخر.",
+        doctor_unavailable:"الطبيب غير متاح للحجز حاليًا.",
+        clinic_not_found:"بيانات العيادة غير موجودة.",
+        clinic_mismatch:"تعذر التحقق من بيانات العيادة.",
+        invalid_booking:"راجع الاسم ورقم الموبايل والميعاد المختار.",
+        booking_failed:"تعذر إرسال الحجز حاليًا. حاول مرة أخرى.",
+        Failed_to_fetch:"تعذر الاتصال بخدمة الحجز. حاول بعد قليل."
+      };
+      if (error && error.message === "Failed to fetch") return "تعذر الاتصال بخدمة الحجز. حاول بعد قليل.";
+      return messages[error && error.message] || "حصلت مشكلة أثناء تنفيذ الطلب. حاول مرة أخرى.";
+    }
+    function displaySpecialties() {
+      const grouped = new Map();
+      state.doctors.forEach(doctor => {
+        const specialty = (doctor.specialty || "").trim() || "تخصص غير محدد";
+        grouped.set(specialty,(grouped.get(specialty) || 0) + 1);
+      });
+      const container = $("specialties");
+      container.innerHTML = "";
+      if (!grouped.size) {
+        container.innerHTML = '<div class="empty">لا يوجد أطباء متاحون للحجز حاليًا.</div>';
+        return;
+      }
+      grouped.forEach((count,specialty) => {
+        const button = makeButton("", "choice", () => {
+          state.specialty = specialty;
+          state.doctor = null;
+          state.day = null;
+          state.slot = null;
+          selectButton(container,button);
+          displayDoctors();
+          $("doctorPanel").classList.remove("hidden");
+          $("datePanel").classList.add("hidden");
+          $("slotPanel").classList.add("hidden");
+          $("formPanel").classList.add("hidden");
+          $("doctorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        const title = document.createElement("strong");
+        title.textContent = specialty;
+        const detail = document.createElement("small");
+        detail.textContent = count + (count === 1 ? " طبيب متاح" : " أطباء متاحون");
+        button.append(title,detail);
+        container.append(button);
+      });
+    }
+    function displayDoctors() {
+      const container = $("doctors");
+      container.innerHTML = "";
+      const matching = state.doctors.filter(doctor => ((doctor.specialty || "").trim() || "تخصص غير محدد") === state.specialty);
+      $("doctorHint").textContent = "الأطباء المتاحون في " + state.specialty + ".";
+      matching.forEach(doctor => {
+        const button = makeButton("", "choice doctor-choice", () => {
+          state.doctor = doctor;
+          state.day = null;
+          state.slot = null;
+          selectButton(container,button);
+          $("datePanel").classList.remove("hidden");
+          $("slotPanel").classList.add("hidden");
+          $("formPanel").classList.add("hidden");
+          displayDates();
+          $("datePanel").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        const name = document.createElement("strong");
+        name.textContent = doctor.name;
+        const specialty = document.createElement("small");
+        specialty.textContent = doctor.specialty || "تخصص غير محدد";
+        button.append(name,specialty);
+        if (doctor.fee !== null && doctor.fee !== undefined && doctor.fee !== "") {
+          const fee = document.createElement("span");
+          fee.className = "fee";
+          fee.textContent = "سعر الكشف: " + Number(doctor.fee).toLocaleString("ar-EG") + " جنيه";
+          button.append(fee);
+        }
+        if (doctor.address) {
+          const location = document.createElement("span");
+          location.className = "doctor-location";
+          location.textContent = doctor.address;
+          button.append(location);
+        }
+        container.append(button);
+      });
+    }
+    function displayDates() {
+      const container = $("dates");
+      container.innerHTML = "";
+      const timeZone = state.clinic.timezone || "Africa/Cairo";
+      const today = clinicToday(timeZone);
+      const first = dateKey(today.year,today.month,today.day);
+      const availableWeekdays = new Set(state.schedules.filter(item => item.doctor_id === state.doctor.id).map(item => Number(item.weekday)));
+      let count = 0;
+      for (let offset=0; offset<21; offset++) {
+        const candidate = addDays(first,offset);
+        if (!availableWeekdays.has(candidate.weekday)) continue;
+        count++;
+        const instant = localClinicDateTimeToUtc(candidate.key,"12:00",timeZone);
+        const button = makeButton(formatDate(instant,timeZone),"choice date-choice",async() => {
+          state.day = candidate.key;
+          state.slot = null;
+          selectButton(container,button);
+          $("slotPanel").classList.remove("hidden");
+          $("formPanel").classList.add("hidden");
+          await loadSlots(candidate.key);
+          $("slotPanel").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        container.append(button);
+      }
+      if (!count) container.innerHTML = '<div class="empty">لا توجد أيام عمل مسجلة للطبيب خلال الفترة القادمة.</div>';
+    }
+    async function loadSlots(day) {
+      const container = $("slots");
+      container.innerHTML = '<div class="loading">جاري فحص المواعيد المتاحة...</div>';
+      $("slotHint").textContent = "المواعيد المتاحة للطبيب يوم " + day + ".";
+      const doctor = state.doctor;
+      const timeZone = state.clinic.timezone || "Africa/Cairo";
+      try {
+        const busy = await api("/public/" + encodeURIComponent(CLINIC_SLUG) + "/busy?date=" + encodeURIComponent(day) + "&doctorId=" + encodeURIComponent(doctor.id));
+        state.busy = Array.isArray(busy) ? busy : [];
+        const dayParts = day.split("-").map(Number);
+        const weekday = new Date(Date.UTC(dayParts[0],dayParts[1]-1,dayParts[2],12)).getUTCDay();
+        const relevant = state.schedules.filter(item => item.doctor_id === doctor.id && Number(item.weekday) === weekday);
+        const duration = Number(doctor.slot_minutes);
+        const free = [];
+        relevant.forEach(interval => {
+          const start = timeToMinutes(interval.start_time);
+          const end = timeToMinutes(interval.end_time);
+          for (let minute=start; minute + duration <= end; minute += duration) {
+            const hh = Math.floor(minute/60), mm = minute%60;
+            const localTime = pad(hh) + ":" + pad(mm);
+            const begins = localClinicDateTimeToUtc(day,localTime,timeZone);
+            const finishes = new Date(begins.getTime() + duration*60000);
+            if (begins.getTime() <= Date.now()) continue;
+            const overlaps = state.busy.some(item => {
+              const busyStart = new Date(item.starts_at).getTime();
+              const busyEnd = new Date(item.ends_at).getTime();
+              return begins.getTime() < busyEnd && finishes.getTime() > busyStart;
+            });
+            if (!overlaps) free.push({date:begins,time:localTime});
+          }
+        });
+        free.sort((a,b) => a.date.getTime()-b.date.getTime());
+        container.innerHTML = "";
+        if (!free.length) {
+          container.innerHTML = '<div class="empty">لا توجد مواعيد متاحة في اليوم ده. جرّب يومًا آخر.</div>';
+          return;
+        }
+        free.forEach(item => {
+          const button = makeButton(formatTime(item.date,timeZone),"choice time-choice",() => {
+            state.slot = item.date;
+            selectButton(container,button);
+            $("bookingSummary").textContent = doctor.name + " · " + formatDate(item.date,timeZone) + " · " + formatTime(item.date,timeZone);
+            hideMessage($("bookingMessage"));
+            $("formPanel").classList.remove("hidden");
+            $("formPanel").scrollIntoView({behavior:"smooth",block:"start"});
+          });
+          container.append(button);
+        });
+      } catch (error) {
+        container.innerHTML = "";
+        showMessage($("pageMessage"),friendlyError(error),"error");
+      }
+    }
+    async function submitBooking(event) {
+      event.preventDefault();
+      if (!state.clinic || !state.doctor || !state.day || !state.slot) {
+        showMessage($("bookingMessage"),"اختار التخصص والطبيب واليوم والميعاد الأول.","error");
+        return;
+      }
+      const name = $("fullName").value.trim();
+      const phone = $("phone").value.replace(/[\s-]/g,"");
+      if (name.length < 2) {
+        showMessage($("bookingMessage"),"اكتب الاسم بالكامل.","error");
+        $("fullName").focus();
+        return;
+      }
+      if (!/^01[0-9]{9}$/.test(phone)) {
+        showMessage($("bookingMessage"),"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.","error");
+        $("phone").focus();
+        return;
+      }
+      const button = $("bookButton");
+      button.disabled = true;
+      button.textContent = "جاري إرسال الطلب...";
+      hideMessage($("bookingMessage"));
+      try {
+        const result = await api("/public/" + encodeURIComponent(CLINIC_SLUG) + "/bookings",{
+          method:"POST",
+          headers:{"Content-Type":"application/json","Accept":"application/json"},
+          body:JSON.stringify({
+            clinicId:state.clinic.id,
+            doctorId:state.doctor.id,
+            fullName:name,
+            phone:phone,
+            startsAt:state.slot.toISOString(),
+            visitType:$("visitType").value
+          })
+        });
+        const booking = result && result.booking ? result.booking : {};
+        showMessage($("bookingMessage"),"تم إرسال طلب الحجز بنجاح مع " + state.doctor.name + ". احتفظ ببيانات الميعاد للرجوع إليها.","success");
+        $("bookingForm").querySelectorAll("input,select,button").forEach(element => { element.disabled = true; });
+        button.textContent = "تم إرسال طلب الحجز";
+        if (booking.id) $("bookingSummary").textContent += " · رقم الطلب: " + String(booking.id).slice(0,8);
+      } catch (error) {
+        showMessage($("bookingMessage"),friendlyError(error),"error");
+        if (error && (error.status === 409 || error.message === "slot_taken" || error.message === "doctor_time_off")) {
+          await loadSlots(state.day);
+        }
+      } finally {
+        if (!$("bookingForm").querySelector("input:disabled") || !$("bookingMessage").classList.contains("success")) {
+          button.disabled = false;
+          button.textContent = "إرسال طلب الحجز";
+        }
+      }
+    }
+    async function init() {
+      try {
+        const clinicPath = "/public/" + encodeURIComponent(CLINIC_SLUG);
+        state.clinic = await api(clinicPath);
+        const timeZone = state.clinic.timezone || "Africa/Cairo";
+        try { new Intl.DateTimeFormat("ar-EG",{timeZone:timeZone}); }
+        catch { state.clinic.timezone = "Africa/Cairo"; }
+        $("clinicName").textContent = state.clinic.name || "العيادة";
+        $("welcomeText").textContent = state.clinic.welcome_message || "اختار التخصص والطبيب والوقت المناسب، وبعدها سجّل بياناتك لإرسال طلب الحجز.";
+        document.title = "حجز موعد | " + (state.clinic.name || "العيادة");
+        const color = state.clinic.primary_color;
+        if (typeof color === "string" && /^#[0-9a-f]{3,8}$/i.test(color)) document.documentElement.style.setProperty("--accent",color);
+        if (state.clinic.logo_url && /^https?:\/\//i.test(state.clinic.logo_url)) {
+          $("clinicLogo").src = state.clinic.logo_url;
+          $("clinicLogo").style.display = "block";
+          $("brandMark").classList.add("hidden");
+          $("clinicLogo").addEventListener("error",() => { $("clinicLogo").classList.add("hidden"); $("brandMark").classList.remove("hidden"); },{once:true});
+        }
+        const results = await Promise.all([
+          api(clinicPath + "/doctors"),
+          api(clinicPath + "/schedules")
+        ]);
+        state.doctors = Array.isArray(results[0]) ? results[0] : [];
+        state.schedules = Array.isArray(results[1]) ? results[1] : [];
+        state.doctors = state.doctors.filter(doctor => state.schedules.some(item => item.doctor_id === doctor.id));
+        if (!state.doctors.length) {
+          $("specialties").innerHTML = '<div class="empty">الحجز الإلكتروني غير متاح حاليًا. برجاء التواصل مع العيادة.</div>';
+          return;
+        }
+        displaySpecialties();
+      } catch (error) {
+        $("clinicName").textContent = "تعذر تحميل بيانات العيادة";
+        $("specialties").innerHTML = '<div class="empty">خدمة الحجز غير متاحة حاليًا. حدّث الصفحة بعد قليل.</div>';
+        showMessage($("pageMessage"),friendlyError(error),"error");
+      }
+    }
+    $("bookingForm").addEventListener("submit",submitBooking);
+    init();
+  </script>
 </body>
 </html>
