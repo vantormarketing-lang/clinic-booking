@@ -27,7 +27,7 @@ test("public booking inline script parses successfully", async () => {
 
 test("booking page validates Egyptian mobile numbers and clinic-time scheduling", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /01\d\{9\}/);
+  assert.match(html, /01\\d\{9\}/);
   assert.match(html, /startsAt:slot\.toISOString\(\)/);
   assert.match(html, /clinicLocalTimeToUtc/);
   assert.match(html, /clinicTimeZone\(\)/);
