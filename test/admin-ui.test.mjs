@@ -13,7 +13,7 @@ test("admin UI is present and uses staff API, not direct database access", async
 test("doctor detail editing and doctor creation live on separate owner-only pages", async () => {
   const detail = await readFile(new URL("../public/admin-doctor.html", import.meta.url), "utf8");
   const create = await readFile(new URL("../public/admin-doctor-new.html", import.meta.url), "utf8");
-  assert.match(detail, /role==="owner"/);
+  assert.match(detail, /role!=="owner"/);
   assert.match(detail, /saveProfile/);
   assert.match(detail, /saveSchedule/);
   assert.match(detail, /saveLink/);
